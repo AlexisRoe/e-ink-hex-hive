@@ -3,6 +3,12 @@ import type { Outcome, Player, Position, TileType } from "@/engine/hive.types";
 import { mustPass, placementTargets } from "@/engine/moves.utils";
 import { mustPlaceQueen, opponent, queenNeighbors } from "@/engine/position.utils";
 import type { Selection } from "@/features/board/board-tap.utils";
+import {
+  type ChessClock,
+  formatTimeLeft,
+  timedOutPlayer,
+  timeLeft,
+} from "@/stores/chess-clock.utils";
 
 /** One place in a player's tray. */
 export interface TrayItem {
@@ -24,6 +30,8 @@ export interface PanelView {
   message: string;
   /** Filled spaces around the queen, e.g. "Queen 3/6", or "". */
   queen: string;
+  /** Time left on the chess clock, e.g. "12 min", or "" without a clock. */
+  time: string;
   /** Show the Pass button. */
   canPass: boolean;
   /** Tray content. */
@@ -38,6 +46,8 @@ export interface PanelInput {
   outcome: Outcome | null;
   /** Player who resigned, or null. */
   resigned: Player | null;
+  /** Chess clock of the game, if it has one. */
+  clock?: ChessClock | undefined;
   /** Player names: White, Black. */
   names: readonly [string, string];
   /** Selected tile of the player on turn. */
@@ -47,11 +57,19 @@ export interface PanelInput {
 }
 
 /** Status text of a finished game. */
-function endMessage({ outcome, resigned, names }: PanelInput, player: Player): string {
+function endMessage({ outcome, resigned, clock, names }: PanelInput, player: Player): string {
   if (outcome === "draw") return "Draw. Both queens are surrounded.";
 
   if (resigned !== null) {
     return resigned === player ? "You resigned." : `You win! ${names[resigned]} resigned.`;
+  }
+
+  const late = timedOutPlayer(clock);
+
+  if (late !== null) {
+    return late === player
+      ? "You lose. Your time is up."
+      : `You win! ${names[late]} ran out of time.`;
   }
 
   return outcome === player
@@ -78,7 +96,7 @@ function turnMessage({ position, selection, notice }: PanelInput, canPass: boole
 
 /** Panel content of `player`. */
 export function panelView(input: PanelInput, player: Player): PanelView {
-  const { position, outcome, names, selection } = input;
+  const { position, outcome, clock, names, selection } = input;
   const isOnTurn = outcome === null && position.turn === player;
   const canPass = isOnTurn && mustPass(position);
   const queenSides = queenNeighbors(position, player);
@@ -93,6 +111,7 @@ export function panelView(input: PanelInput, player: Player): PanelView {
           ? turnMessage(input, canPass)
           : waiting,
     queen: queenSides === null ? "" : `Queen ${queenSides}/${SIDES}`,
+    time: clock ? formatTimeLeft(timeLeft(clock, player)) : "",
     canPass,
     tray: TILE_TYPES.map((type) => ({
       type,
@@ -109,6 +128,7 @@ export function samePanelView(a: PanelView, b: PanelView): boolean {
     a.isActive === b.isActive &&
     a.message === b.message &&
     a.queen === b.queen &&
+    a.time === b.time &&
     a.canPass === b.canPass &&
     a.tray.every((item, i) => {
       const other = b.tray[i];

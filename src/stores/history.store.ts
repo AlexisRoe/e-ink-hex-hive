@@ -7,13 +7,14 @@ import {
   isObject,
   isOutcome,
   isPair,
+  isPlayer,
   isTurnCount,
 } from "@/storage/guards.utils";
 import { readJson, writeJson } from "@/storage/local-storage.utils";
 import { HISTORY_STORAGE_KEY } from "@/storage/storage.constants";
 
 /** How a game ended. */
-export type FinishHow = "surrounded" | "resigned" | "unfinished";
+export type FinishHow = "surrounded" | "resigned" | "time" | "unfinished";
 
 /** One finished or abandoned game in the history. */
 export interface HistoryEntry {
@@ -40,7 +41,9 @@ export function isHistoryEntry(value: unknown): value is HistoryEntry {
   const isResultValid =
     value.how === "unfinished"
       ? value.outcome === null
-      : (value.how === "surrounded" || value.how === "resigned") && isOutcome(value.outcome);
+      : value.how === "time"
+        ? isPlayer(value.outcome)
+        : (value.how === "surrounded" || value.how === "resigned") && isOutcome(value.outcome);
 
   return (
     isResultValid &&
@@ -75,7 +78,7 @@ export interface HistoryState {
   clear: () => void;
 }
 
-/** The games to show: every entry, or only fully played games (not resigned or abandoned). */
+/** The games to show: every entry, or only fully played games (not resigned, lost on time or abandoned). */
 export function visibleHistory(
   entries: readonly HistoryEntry[],
   showAll: boolean,

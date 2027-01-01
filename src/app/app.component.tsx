@@ -63,6 +63,7 @@ export function App() {
           position,
           outcome,
           resigned: game.resigned,
+          clock: game.clock,
           names: game.names,
           selection: controller.selection,
           notice: controller.notice,

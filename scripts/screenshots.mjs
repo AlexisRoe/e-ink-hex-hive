@@ -30,6 +30,8 @@ const storageOf = ({ storage = {}, game }) =>
 
 /** Runs in the page: replaces the storage and removes the board, so the reload can be awaited. */
 function resetPage(storage) {
+  // Stops a running chess clock, which would save its game again during the reload.
+  window.dispatchEvent(new Event("pagehide"));
   localStorage.clear();
 
   for (const [key, value] of Object.entries(storage)) {

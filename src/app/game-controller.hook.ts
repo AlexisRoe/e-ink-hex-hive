@@ -9,6 +9,7 @@ import { useStableCallback } from "@/hooks/stable-callback.hook";
 import { type Game, gameOutcome, useGameStore } from "@/stores/game.store";
 import { useHistoryStore } from "@/stores/history.store";
 import { type SettingsData, useSettingsStore } from "@/stores/settings.store";
+import { useChessClock } from "./chess-clock.hook";
 
 /** What the player on turn is doing; gone after every turn and not persisted. */
 interface Interaction {
@@ -65,7 +66,7 @@ export interface GameController extends Interaction {
   askNew: () => void;
   /** `player` resigns. */
   resign: (player: Player) => void;
-  /** Saves the settings and applies the names to the running game. */
+  /** Saves the settings; the running game takes over the names, an empty one everything. */
   saveSettings: (data: SettingsData) => void;
   /** Clears the game history. */
   clearHistory: () => void;
@@ -84,9 +85,14 @@ export function useGameController(): GameController {
   const { selection } = interaction;
   const targets = useMemo(() => selectionTargets(position, selection), [position, selection]);
 
+  useChessClock(dialog !== null);
+
   // Show the result whenever a game ends (and on start when the last game is over).
+  // A tile may still be selected when the time runs out.
   useEffect(() => {
     if (outcome === null) return;
+
+    setInteraction(IDLE);
 
     if (outcome !== "draw") setDialogPlayer(outcome);
 
@@ -167,7 +173,10 @@ export function useGameController(): GameController {
     },
     saveSettings: (data) => {
       useSettingsStore.getState().save(data);
-      actions.renamePlayers(data.names);
+
+      if (game.moves.length === 0) actions.startNew();
+      else actions.renamePlayers(data.names);
+
       setDialog(null);
     },
     clearHistory: () => {

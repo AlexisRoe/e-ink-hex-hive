@@ -3,6 +3,8 @@ import {
   AUTO_REFRESH_TURNS,
   type AutoRefreshTurns,
   type BoardBackground,
+  CLOCK_MINUTES,
+  type ClockMinutes,
   NAME_MAX_LENGTH,
 } from "@/config/app.config";
 import { BUILD_INFO, type BuildInfo } from "@/config/build-info.config";
@@ -50,6 +52,12 @@ const BACKGROUND_OPTIONS: readonly RadioOption<BoardBackground>[] = [
 const REFRESH_OPTIONS: readonly RadioOption<AutoRefreshTurns>[] = AUTO_REFRESH_TURNS.map(
   (turns) => ({ value: turns, label: turns === 0 ? "Off" : `Every ${turns} turns` }),
 );
+
+/** Choices for the chess clock. */
+const CLOCK_OPTIONS: readonly RadioOption<ClockMinutes>[] = CLOCK_MINUTES.map((minutes) => ({
+  value: minutes,
+  label: minutes === 0 ? "Off" : `${minutes} min`,
+}));
 
 /** Props of {@link SettingsDialog}. */
 interface SettingsDialogProps {
@@ -151,6 +159,7 @@ export function SettingsDialog({
     theme: settings.theme,
     autoRefresh: settings.autoRefresh,
     background: settings.background,
+    clockMinutes: settings.clockMinutes,
   });
 
   /** Changes some form fields. */
@@ -206,6 +215,20 @@ export function SettingsDialog({
             stacked
           />
         </>
+      ),
+    },
+    {
+      id: "game",
+      title: "Game",
+      content: (
+        <RadioGroup
+          name="clock"
+          legend="Chess clock, time per player (from the next game on)"
+          options={CLOCK_OPTIONS}
+          value={form.clockMinutes}
+          onChange={(clockMinutes) => edit({ clockMinutes })}
+          stacked
+        />
       ),
     },
     {

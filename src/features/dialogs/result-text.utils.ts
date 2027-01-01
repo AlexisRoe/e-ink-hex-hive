@@ -1,6 +1,6 @@
-import type { Outcome, Player } from "@/engine/hive.types";
+import type { Outcome } from "@/engine/hive.types";
 import { opponent } from "@/engine/position.utils";
-import type { HistoryEntry } from "@/stores/history.store";
+import type { FinishHow, HistoryEntry } from "@/stores/history.store";
 
 /** "1 win" / "3 wins" style plural. */
 export function plural(count: number, word: string): string {
@@ -22,22 +22,25 @@ export function historyResultText({ outcome, how, names }: HistoryEntry): string
 
   if (outcome === "draw") return "Draw";
 
-  return how === "resigned" ? `${names[outcome]} won by resignation` : `${names[outcome]} won`;
+  if (how === "resigned") return `${names[outcome]} won by resignation`;
+
+  return how === "time" ? `${names[outcome]} won on time` : `${names[outcome]} won`;
 }
 
 /** Title and explanation of a finished game. */
 export function gameEndText(
   outcome: Outcome,
-  resigned: Player | null,
+  how: FinishHow,
   names: readonly [string, string],
 ): { title: string; reason: string } {
   if (outcome === "draw") return { title: "Draw", reason: "Both queens are surrounded." };
 
-  return {
-    title: `${names[outcome]} wins`,
-    reason:
-      resigned === null
-        ? `The queen of ${names[opponent(outcome)]} is surrounded.`
-        : `${names[resigned]} resigned.`,
-  };
+  const title = `${names[outcome]} wins`;
+  const loser = names[opponent(outcome)];
+
+  if (how === "resigned") return { title, reason: `${loser} resigned.` };
+
+  if (how === "time") return { title, reason: `${loser} ran out of time.` };
+
+  return { title, reason: `The queen of ${loser} is surrounded.` };
 }
