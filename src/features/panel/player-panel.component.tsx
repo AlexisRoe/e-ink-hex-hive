@@ -29,7 +29,7 @@ interface PlayerPanelProps extends ToolState {
 }
 
 /** One tile type in the tray with the number of tiles left. */
-function TrayButton({
+export function TrayButton({
   item: { type, count, isPlayable, isSelected },
   player,
   onPick,

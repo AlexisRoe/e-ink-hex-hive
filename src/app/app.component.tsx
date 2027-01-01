@@ -8,7 +8,6 @@ import { useBoardView } from "@/features/board/board-view.hook";
 import { StackPeek } from "@/features/board/stack-peek.component";
 import { DialogFlipContext } from "@/features/dialogs/dialog-flip.hook";
 import { HistoryDialog } from "@/features/dialogs/history-dialog.component";
-import { RulesDialog } from "@/features/dialogs/rules-dialog.component";
 import { SettingsDialog } from "@/features/dialogs/settings-dialog.component";
 import {
   ConfirmClearDialog,
@@ -16,6 +15,7 @@ import {
   GameOverDialog,
   MenuDialog,
 } from "@/features/dialogs/simple-dialogs.component";
+import { GuideDialog } from "@/features/guide/guide-dialog.component";
 import { panelView } from "@/features/panel/panel-view.utils";
 import { PlayerPanel } from "@/features/panel/player-panel.component";
 import { type ReplayGame, replayOfEntry, replayOfGame } from "@/features/replay/replay.utils";
@@ -143,7 +143,7 @@ export function App() {
             onNew={controller.askNew}
             onHistory={() => openDialog("history")}
             onSettings={() => openDialog("settings")}
-            onRules={() => openDialog("rules")}
+            onGuide={() => openDialog("guide")}
             onTransfer={() => openDialog("transfer")}
             onResign={controller.resign}
             onClose={closeDialog}
@@ -185,7 +185,7 @@ export function App() {
             onClose={closeDialog}
           />
         )}
-        {dialog === "rules" && <RulesDialog onClose={closeDialog} />}
+        {dialog === "guide" && <GuideDialog onClose={closeDialog} />}
         {dialog === "transfer" && (
           <TransferDialog onImport={controller.importBackup} onClose={closeDialog} />
         )}

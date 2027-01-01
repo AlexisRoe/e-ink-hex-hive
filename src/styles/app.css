@@ -427,9 +427,12 @@ button.sm {
   padding: 20px;
   border: 3px solid var(--ink);
   border-radius: 10px;
-  gap: 12px 8px;
+  gap: 0 8px;
   user-select: text;
   -webkit-user-select: text;
+}
+.box .eink-modal__body {
+  margin-top: 12px;
 }
 .box h2 {
   font-size: 26px;
@@ -445,7 +448,7 @@ button.sm {
   border: 2px solid var(--ink);
   border-radius: 50%;
 }
-.box .eink-modal__turn svg {
+.eink-modal__turn svg {
   width: 24px;
   height: 24px;
 }
@@ -639,24 +642,113 @@ button.sm {
 .chip {
   flex: none;
 }
-.insects {
-  margin: 0 0 10px;
-}
-.insects > div {
+/* Guide and tutorial: as high on every page, so the buttons below never move. */
+.guide {
   display: grid;
-  grid-template-columns: 44px 120px 1fr;
-  align-items: center;
   gap: 10px;
-  padding: 4px 0;
+  height: min(600px, 92dvh - 230px);
 }
-.insects .tile-icon {
-  height: 48px;
+/* Gives way on a low screen, so the buttons are never cut off. */
+.box.list .eink-modal__body > .guide {
+  flex: 0 1 auto;
+  min-height: 0;
 }
-.insects dt {
+.guide-page {
+  grid-template-rows: auto minmax(0, 11fr) minmax(0, 9fr);
+}
+.guide-pictures {
+  display: flex;
+  gap: 10px;
+}
+.guide-pictures figure {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+.guide-pictures svg {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+}
+/* Three lines, so that both pictures are equally high. */
+.guide-pictures figcaption {
+  min-height: 3.6em;
+  font-size: 15px;
+  line-height: 1.2;
+}
+.guide-text {
+  overflow: auto;
+  /* Room for the focus frame of the button. */
+  padding: 0 5px 5px;
+}
+.guide-try {
+  width: auto;
+  padding: 6px 24px;
+}
+.box .guide-info {
+  margin: 0;
+  font-size: 15px;
+}
+.guide-contents {
+  grid-template-columns: 1fr 1fr;
+  align-content: start;
+  gap: 6px;
+  overflow: auto;
+}
+.box .guide-contents h3 {
+  grid-column: 1 / -1;
+  margin: 6px 0 0;
+}
+.tutorial {
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+.tutorial p {
+  margin: 0;
+}
+/* Two lines, so a longer text never moves the board. */
+.tutorial-task,
+.tutorial-feedback {
+  min-height: 2.6em;
+}
+.tutorial-task {
   font-weight: 700;
 }
-.insects dd {
-  margin: 0;
+.tutorial-board {
+  position: relative;
+  border: 2px solid var(--ink);
+  contain: strict;
+}
+@media (max-height: 620px) and (min-width: 601px) {
+  .guide {
+    height: calc(92dvh - 170px);
+  }
+  .guide-page {
+    grid-template: auto minmax(0, 1fr) / 1fr 1fr;
+  }
+  .guide-page .guide-info {
+    grid-column: 1 / -1;
+  }
+  .guide-page:has(figure + figure) {
+    grid-template-columns: 3fr 2fr;
+  }
+  .guide-contents {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  /* Board on the left, everything else beside it. */
+  .tutorial {
+    grid-template: auto auto auto minmax(0, 1fr) / 3fr 2fr;
+  }
+  .tutorial .guide-info {
+    grid-column: 1 / -1;
+  }
+  .tutorial-board {
+    grid-area: 2 / 1 / -1 / 2;
+  }
+  .tutorial .tray {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, 1fr);
+  }
 }
 /* Replay: covers the running game, which keeps its place and size below. */
 .replay {

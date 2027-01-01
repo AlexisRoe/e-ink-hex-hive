@@ -24,6 +24,8 @@ interface GestureOptions {
   onTap: (space: Space) => void;
   /** A space is being held. */
   onHold: (space: Space) => void;
+  /** The board is shown upside down, in a dialog turned to Black. */
+  isTurned: boolean;
 }
 
 /** Pointer handlers for the board area. */
@@ -63,6 +65,7 @@ export function useBoardGestures({
   onView,
   onTap,
   onHold,
+  isTurned,
 }: GestureOptions): GestureHandlers {
   const gesture = useRef<Gesture>({
     pointers: new Map(),
@@ -73,11 +76,15 @@ export function useBoardGestures({
   });
   const holdTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
-  /** Position of an event within the board area. */
+  /** Position of an event within the board area, measured from the corner that is its top left. */
   const pointOf = (event: { clientX: number; clientY: number }): Point => {
     const rect = areaRef.current?.getBoundingClientRect();
 
-    return { x: event.clientX - (rect?.left ?? 0), y: event.clientY - (rect?.top ?? 0) };
+    if (!rect) return { x: event.clientX, y: event.clientY };
+
+    return isTurned
+      ? { x: rect.right - event.clientX, y: rect.bottom - event.clientY }
+      : { x: event.clientX - rect.left, y: event.clientY - rect.top };
   };
 
   /** Measures the next movement from the current pointers and view. */

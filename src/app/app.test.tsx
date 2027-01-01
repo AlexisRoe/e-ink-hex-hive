@@ -282,7 +282,7 @@ describe("menus", () => {
 
   it("turns a dialog to the other player and closes on Escape", () => {
     render(<App />);
-    openMenu("Rules");
+    openMenu("How to play");
     fireEvent.click(button("Turn to the other player"));
     expect(screen.getByRole("dialog")).toHaveClass("eink-modal--flipped");
     fireEvent.keyDown(document, { key: "Escape" });
