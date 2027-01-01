@@ -2,6 +2,7 @@ import { useStableCallback } from "e-ink-ui-lib";
 import { type PointerEvent, type RefObject, useEffect, useRef } from "react";
 import { HOLD_MS, PAN_FRAME_MS, TAP_TOLERANCE_PX } from "@/config/app.config";
 import type { Space } from "@/engine/hive.types";
+import { areaPoint, isAppSideways } from "./board-area.utils";
 import {
   dragView,
   type Point,
@@ -82,9 +83,7 @@ export function useBoardGestures({
 
     if (!rect) return { x: event.clientX, y: event.clientY };
 
-    return isTurned
-      ? { x: rect.right - event.clientX, y: rect.bottom - event.clientY }
-      : { x: event.clientX - rect.left, y: event.clientY - rect.top };
+    return areaPoint(event, rect, isAppSideways(), isTurned);
   };
 
   /** Measures the next movement from the current pointers and view. */

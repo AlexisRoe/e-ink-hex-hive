@@ -2,6 +2,13 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.0.2] - 2027-01-01
+
+### Fixed
+
+- The app is always shown in landscape on tablets and phones, also when the device is held upright.
+- Messages in the status line are no longer cut off on phones.
+
 ## [1.0.1] - 2027-01-01
 
 ### Changed

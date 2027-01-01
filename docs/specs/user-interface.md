@@ -1,6 +1,6 @@
 # User interface
 
-What the app shows and how it reacts. Reasons are in the ADRs on [repaint](../decisions/0008-minimal-repaint.md), [gestures](../decisions/0009-board-gestures.md), [layout](../decisions/0010-layout-and-menu.md), [chess clock](../decisions/0017-chess-clock.md), [replay, export and import](../decisions/0019-replay-export-import.md) and [guide and tutorial](../decisions/0020-guide-and-tutorial.md).
+What the app shows and how it reacts. Reasons are in the ADRs on [repaint](../decisions/0008-minimal-repaint.md), [gestures](../decisions/0009-board-gestures.md), [layout](../decisions/0010-layout-and-menu.md), [chess clock](../decisions/0017-chess-clock.md), [replay, export and import](../decisions/0019-replay-export-import.md), [guide and tutorial](../decisions/0020-guide-and-tutorial.md) and [landscape](../decisions/0022-always-landscape.md).
 
 ## Screen
 
@@ -10,7 +10,9 @@ What the app shows and how it reacts. Reasons are in the ADRs on [repaint](../de
 | Board | The hive, always fitted into view, on an optional pattern |
 | White's panel (bottom) | Status line, tools and tray |
 
-The panel of the player on turn has a black status line. Each tray place shows the insect, its name and the number of tiles left. Places that cannot be used now have a grey frame. The tray has five places, and one more for each expansion tile of the game. With more than five, phones show two rows.
+The panel of the player on turn has a black status line. Each tray place shows the insect, its name and the number of tiles left. Places that cannot be used now have a grey frame. The tray has five places, and one more for each expansion tile of the game. With more than five, narrow windows show two rows.
+
+On touch devices the app is always shown in landscape. Held upright, the whole app is drawn turned to the right, with dialogs and taps. Only a narrow window on a computer without a touch screen shows the trays and the board in an upright layout.
 
 Tools, as icons in both panels and usable by both players at any time: undo, zoom out, zoom in, center, refresh, menu. Unavailable ones are light grey.
 
@@ -98,7 +100,7 @@ Optional insects apply from the next game. A game without any move takes them ov
 
 ## Replay
 
-The history has a **Replay** button for every game whose moves are [known](data-and-offline.md#moves-in-the-history); the result of a game has one too. **Show all games** stays as chosen until the app is closed. On phones the history leaves out the rounds, so the button fits beside long names.
+The history has a **Replay** button for every game whose moves are [known](data-and-offline.md#moves-in-the-history); the result of a game has one too. **Show all games** stays as chosen until the app is closed. In narrow windows the history leaves out the rounds, so the button fits beside long names.
 
 - The replay covers the game screen and starts before the first turn. The running game stays as it is and its chess clock stands still. Closing returns to the dialog the replay was started from.
 - Both panels show the word **Replay**, the counter (`12 / 35` turns) and the same controls: first, back, forward, last and **Close**. Face to face, Black's are upside down, so both players can use them. After the last turn the result is added.
