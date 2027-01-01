@@ -1,0 +1,123 @@
+import { SIDES, TILE_TYPES } from "@/engine/hive.constants";
+import type { Outcome, Player, Position, TileType } from "@/engine/hive.types";
+import { mustPass, placementTargets } from "@/engine/moves.utils";
+import { mustPlaceQueen, opponent, queenNeighbors } from "@/engine/position.utils";
+import type { Selection } from "@/features/board/board-tap.utils";
+
+/** One place in a player's tray. */
+export interface TrayItem {
+  /** Tile type. */
+  type: TileType;
+  /** Tiles left. */
+  count: number;
+  /** The player can place this tile now. */
+  isPlayable: boolean;
+  /** The player picked this tile. */
+  isSelected: boolean;
+}
+
+/** What a player's panel shows. */
+export interface PanelView {
+  /** The panel is highlighted: the player is on turn, or has won. */
+  isActive: boolean;
+  /** Status text. */
+  message: string;
+  /** Filled spaces around the queen, e.g. "Queen 3/6", or "". */
+  queen: string;
+  /** Show the Pass button. */
+  canPass: boolean;
+  /** Tray content. */
+  tray: TrayItem[];
+}
+
+/** Everything a panel depends on. */
+export interface PanelInput {
+  /** Current position. */
+  position: Position;
+  /** Result, or null while the game runs. */
+  outcome: Outcome | null;
+  /** Player who resigned, or null. */
+  resigned: Player | null;
+  /** Player names: White, Black. */
+  names: readonly [string, string];
+  /** Selected tile of the player on turn. */
+  selection: Selection | null;
+  /** Hint after a tap that did nothing, or null. */
+  notice: string | null;
+}
+
+/** Status text of a finished game. */
+function endMessage({ outcome, resigned, names }: PanelInput, player: Player): string {
+  if (outcome === "draw") return "Draw. Both queens are surrounded.";
+
+  if (resigned !== null) {
+    return resigned === player ? "You resigned." : `You win! ${names[resigned]} resigned.`;
+  }
+
+  return outcome === player
+    ? "You win! The enemy queen is surrounded."
+    : "You lose. Your queen is surrounded.";
+}
+
+/** Status text of the player on turn. */
+function turnMessage({ position, selection, notice }: PanelInput, canPass: boolean): string {
+  if (canPass) return "You have no legal move";
+
+  if (notice) return notice;
+
+  if (selection) {
+    return selection.kind === "tray"
+      ? "Tap a dashed space to place it"
+      : "Tap a dashed space to move there";
+  }
+
+  if (mustPlaceQueen(position)) return "You must place your queen now";
+
+  return position.reserves[position.turn].Q > 0 ? "Pick a tile to place" : "Place or move a tile";
+}
+
+/** Panel content of `player`. */
+export function panelView(input: PanelInput, player: Player): PanelView {
+  const { position, outcome, names, selection } = input;
+  const isOnTurn = outcome === null && position.turn === player;
+  const canPass = isOnTurn && mustPass(position);
+  const queenSides = queenNeighbors(position, player);
+  const waiting = `${names[opponent(player)]} is playing`;
+
+  return {
+    isActive: isOnTurn || outcome === player,
+    message:
+      outcome !== null
+        ? endMessage(input, player)
+        : isOnTurn
+          ? turnMessage(input, canPass)
+          : waiting,
+    queen: queenSides === null ? "" : `Queen ${queenSides}/${SIDES}`,
+    canPass,
+    tray: TILE_TYPES.map((type) => ({
+      type,
+      count: position.reserves[player][type],
+      isPlayable: isOnTurn && placementTargets(position, type).length > 0,
+      isSelected: isOnTurn && selection?.kind === "tray" && selection.type === type,
+    })),
+  };
+}
+
+/** True when two panels look the same. */
+export function samePanelView(a: PanelView, b: PanelView): boolean {
+  return (
+    a.isActive === b.isActive &&
+    a.message === b.message &&
+    a.queen === b.queen &&
+    a.canPass === b.canPass &&
+    a.tray.every((item, i) => {
+      const other = b.tray[i];
+
+      return (
+        item.count === other?.count &&
+        item.isPlayable === other.isPlayable &&
+        item.isSelected === other.isSelected
+      );
+    })
+  );
+}

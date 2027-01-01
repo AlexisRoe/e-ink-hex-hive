@@ -1,0 +1,7 @@
+[
+  {"name": "placing", "width": 800, "height": 960, "steps": [{"click": "Grasshopper, 3 left", "within": ".panel:not(.top) button"}, {"tap": "0,0"}, {"click": "Spider, 2 left", "within": ".panel.top button"}, {"tap": "1,-1"}, {"click": "Beetle, 2 left", "within": ".panel:not(.top) button"}]},
+  {"name": "phone", "width": 390, "height": 780, "scale": 2, "steps": [{"click": "Soldier ant, 3 left", "within": ".panel:not(.top) button"}, {"tap": "0,0"}]},
+  {"name": "land", "width": 1280, "height": 800, "steps": [{"click": "Queen bee, 1 left", "within": ".panel:not(.top) button"}, {"tap": "0,0"}, {"click": "Beetle, 2 left", "within": ".panel.top button"}, {"tap": "1,-1"}]},
+  {"name": "settings", "width": 800, "height": 960, "steps": [{"click": "Menu"}, {"click": "Settings"}]},
+  {"name": "rules", "width": 800, "height": 960, "steps": [{"click": "Menu"}, {"click": "Rules"}]}
+]

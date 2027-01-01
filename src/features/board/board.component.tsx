@@ -1,0 +1,79 @@
+import type { RefObject } from "react";
+import type { Position, Space } from "@/engine/hive.types";
+import { topTile } from "@/engine/position.utils";
+import { hexagonPoints } from "@/features/tiles/hexagon.utils";
+import { RING_RADIUS, TARGET_RADIUS } from "@/features/tiles/tile.constants";
+import { INK, MARK, TILE_BLACK, TILE_WHITE } from "@/styles/theme.constants";
+import { useBoardGestures } from "./board-gestures.hook";
+import { atSpace, BoardTiles } from "./board-tiles.component";
+import type { View } from "./board-view.utils";
+
+/** Props of {@link Board}. */
+interface BoardProps {
+  /** Goes on the board area. */
+  areaRef: RefObject<SVGSVGElement | null>;
+  /** Visible part of the board. */
+  view: View;
+  /** Current position. */
+  position: Position;
+  /** Space of the selected tile, or null. */
+  selected: Space | null;
+  /** Spaces the selected tile can go to. */
+  targets: readonly Space[];
+  /** Draw Black's tiles upside down. */
+  flipBlack: boolean;
+  /** Called with the new view while panning or zooming. */
+  onView: (view: View) => void;
+  /** A space was tapped. */
+  onTap: (space: Space) => void;
+  /** A space is being held. */
+  onHold: (space: Space) => void;
+}
+
+/** Dashed outline of a space the selected tile can go to. */
+function Target({ position, space }: { position: Position; space: Space }) {
+  const covered = topTile(position.board, space);
+  const coveredInk = covered?.[0] ? TILE_WHITE : TILE_BLACK;
+
+  return (
+    <polygon
+      data-target={space}
+      transform={atSpace(space)}
+      points={hexagonPoints(covered ? RING_RADIUS : TARGET_RADIUS)}
+      fill="none"
+      stroke={covered ? coveredInk : INK}
+      strokeWidth={covered ? 9 : 7}
+      strokeDasharray="17 13"
+    />
+  );
+}
+
+/** The endless board: tiles, last-move marks and targets. */
+export function Board({
+  areaRef,
+  view,
+  position,
+  selected,
+  targets,
+  flipBlack,
+  onView,
+  onTap,
+  onHold,
+}: BoardProps) {
+  const handlers = useBoardGestures({ areaRef, view, onView, onTap, onHold });
+  const origin = position.last?.from;
+
+  return (
+    <svg ref={areaRef} className="board" role="img" aria-label="Hive board" {...handlers}>
+      <g transform={`translate(${view.x} ${view.y}) scale(${view.scale})`}>
+        <BoardTiles position={position} selected={selected} flipBlack={flipBlack} />
+        {origin && !position.board[origin] && (
+          <circle data-testid="last-origin" transform={atSpace(origin)} r={17} fill={MARK} />
+        )}
+        {targets.map((space) => (
+          <Target key={space} position={position} space={space} />
+        ))}
+      </g>
+    </svg>
+  );
+}

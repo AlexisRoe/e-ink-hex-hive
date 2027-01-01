@@ -1,0 +1,26 @@
+/** How often an open app checks for a new version while online, in milliseconds. */
+export const UPDATE_CHECK_INTERVAL_MS = 60 * 60 * 1000;
+
+/** Debounce for re-layout after the window is resized, in milliseconds. */
+export const RESIZE_DEBOUNCE_MS = 150;
+
+/** Maximum length of a player name. */
+export const NAME_MAX_LENGTH = 16;
+
+/** Choices for the turns between two automatic screen refreshes; 0 turns them off. */
+export const AUTO_REFRESH_TURNS = [0, 5, 10, 20] as const;
+
+/** One of {@link AUTO_REFRESH_TURNS}. */
+export type AutoRefreshTurns = (typeof AUTO_REFRESH_TURNS)[number];
+
+/** How long the screen stays black, then white, during a refresh, in milliseconds. */
+export const REFRESH_FRAME_MS = 250;
+
+/** Shortest time between two redraws while panning or pinching, in milliseconds. */
+export const PAN_FRAME_MS = 120;
+
+/** How long a stack must be held to show its contents, in milliseconds. */
+export const HOLD_MS = 500;
+
+/** Finger movement up to this many pixels still counts as a tap. */
+export const TAP_TOLERANCE_PX = 12;
