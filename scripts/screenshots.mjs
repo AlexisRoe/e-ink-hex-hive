@@ -57,6 +57,7 @@ for (const scene of JSON.parse(readFileSync(SCENES, "utf8"))) {
     deviceScaleFactor: scene.scale ?? 1,
     mobile: false,
   });
+  await page.send("Emulation.setTouchEmulationEnabled", { enabled: scene.touch ?? false });
   await page.send("Page.navigate", { url: BASE });
   await waitFor("the app", isReady);
   await page.call(resetPage, storageOf(scene));

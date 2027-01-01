@@ -1,15 +1,15 @@
 [
   {
     "name": "start",
-    "width": 800,
-    "height": 960,
+    "width": 960,
+    "height": 720,
     "scale": 2,
     "steps": []
   },
   {
     "name": "placing",
-    "width": 800,
-    "height": 960,
+    "width": 960,
+    "height": 720,
     "scale": 2,
     "game": "ant",
     "steps": [
@@ -21,8 +21,8 @@
   },
   {
     "name": "ant-moves",
-    "width": 800,
-    "height": 960,
+    "width": 960,
+    "height": 720,
     "scale": 2,
     "game": "ant",
     "steps": [
@@ -33,8 +33,8 @@
   },
   {
     "name": "stack",
-    "width": 800,
-    "height": 960,
+    "width": 960,
+    "height": 720,
     "scale": 2,
     "game": "stack",
     "steps": [
@@ -45,16 +45,16 @@
   },
   {
     "name": "pass",
-    "width": 800,
-    "height": 960,
+    "width": 960,
+    "height": 720,
     "scale": 2,
     "game": "mustPass",
     "steps": []
   },
   {
     "name": "win",
-    "width": 800,
-    "height": 960,
+    "width": 960,
+    "height": 720,
     "scale": 2,
     "game": "whiteWins",
     "steps": [
@@ -65,16 +65,16 @@
   },
   {
     "name": "game-over",
-    "width": 800,
-    "height": 960,
+    "width": 960,
+    "height": 720,
     "scale": 2,
     "game": "whiteWins",
     "steps": []
   },
   {
     "name": "draw",
-    "width": 800,
-    "height": 960,
+    "width": 960,
+    "height": 720,
     "scale": 2,
     "game": "draw",
     "steps": [
@@ -85,8 +85,8 @@
   },
   {
     "name": "menu",
-    "width": 800,
-    "height": 960,
+    "width": 960,
+    "height": 720,
     "scale": 2,
     "game": "stack",
     "steps": [
@@ -98,8 +98,8 @@
   },
   {
     "name": "settings",
-    "width": 800,
-    "height": 960,
+    "width": 960,
+    "height": 720,
     "scale": 2,
     "steps": [
       {
@@ -116,8 +116,8 @@
   },
   {
     "name": "guide",
-    "width": 800,
-    "height": 960,
+    "width": 960,
+    "height": 720,
     "scale": 2,
     "steps": [
       {
@@ -137,8 +137,8 @@
   },
   {
     "name": "guide-pillbug",
-    "width": 800,
-    "height": 960,
+    "width": 960,
+    "height": 720,
     "scale": 2,
     "steps": [
       {
@@ -158,8 +158,8 @@
   },
   {
     "name": "tutorial",
-    "width": 800,
-    "height": 960,
+    "width": 960,
+    "height": 720,
     "scale": 2,
     "steps": [
       {
@@ -185,8 +185,8 @@
   },
   {
     "name": "settings-game",
-    "width": 800,
-    "height": 960,
+    "width": 960,
+    "height": 720,
     "scale": 2,
     "steps": [
       {
@@ -203,8 +203,8 @@
   },
   {
     "name": "pillbug",
-    "width": 800,
-    "height": 960,
+    "width": 960,
+    "height": 720,
     "scale": 2,
     "storage": {
       "hive_game_v1": {
@@ -237,8 +237,8 @@
   },
   {
     "name": "replay",
-    "width": 800,
-    "height": 960,
+    "width": 960,
+    "height": 720,
     "scale": 2,
     "storage": {
       "hive_history_v1": [
@@ -350,8 +350,8 @@
   },
   {
     "name": "history",
-    "width": 800,
-    "height": 960,
+    "width": 960,
+    "height": 720,
     "scale": 2,
     "storage": {
       "hive_history_v1": [
@@ -520,8 +520,8 @@
   },
   {
     "name": "dark",
-    "width": 800,
-    "height": 960,
+    "width": 960,
+    "height": 720,
     "scale": 2,
     "storage": {
       "hive_settings_v1": {
@@ -564,8 +564,8 @@
   },
   {
     "name": "phone",
-    "width": 390,
-    "height": 780,
+    "width": 780,
+    "height": 390,
     "scale": 2,
     "game": "stack",
     "steps": [
@@ -576,8 +576,8 @@
   },
   {
     "name": "background-plain",
-    "width": 800,
-    "height": 960,
+    "width": 960,
+    "height": 720,
     "scale": 2,
     "game": "stack",
     "steps": [
@@ -600,8 +600,8 @@
   },
   {
     "name": "background-dots",
-    "width": 800,
-    "height": 960,
+    "width": 960,
+    "height": 720,
     "scale": 2,
     "game": "stack",
     "steps": [
@@ -624,8 +624,8 @@
   },
   {
     "name": "background-meadow",
-    "width": 800,
-    "height": 960,
+    "width": 960,
+    "height": 720,
     "scale": 2,
     "game": "stack",
     "steps": [
@@ -648,8 +648,8 @@
   },
   {
     "name": "background-waves",
-    "width": 800,
-    "height": 960,
+    "width": 960,
+    "height": 720,
     "scale": 2,
     "game": "stack",
     "steps": [

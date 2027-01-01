@@ -29,6 +29,7 @@ Use `npm ci` to install, then once per clone and worktree `npm run prepare` for 
 - Plain CSS in `src/styles/app.css` with the theme tokens. No transitions, fades or animations (e-ink).
 - Change only DOM nodes that show something new (ADR 0008). The view must not move when a tile is selected.
 - SVG only through JSX; never `innerHTML` or `dangerouslySetInnerHTML`.
+- Always landscape (ADR 0022): size rules use `@container app` and `cqh`, never `@media` or `vh`; measure the board with `areaSize` / `areaPoint`.
 - Tile colours are fixed in both themes.
 - Use e-ink-ui-lib before writing a control, hook or icon (ADR 0018): `Button` (primary), `Button.Outlined` (others, `size="sm"` for minor ones), `Checkbox`, `Input` (`useClear={false}`), `Table` (`stickyHeader wrap`, rows `selectable={false}`), `useStableCallback`, `useEventListener`. For dialogs, tabs and radio buttons use the wrappers in `src/features/dialogs` (`Modal`, `Tabs`, `RadioGroup`).
 - A library component not used before also needs its stylesheet in `src/styles/eink-ui-lib.css`. Never import the library's `style.css` or `ThemeProvider`.

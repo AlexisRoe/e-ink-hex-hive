@@ -66,7 +66,7 @@ How to report a vulnerability: [SECURITY.md](SECURITY.md).
 | **E-ink** | Minimal redraws, a Refresh button against ghost images, optionally every 5, 10 or 20 turns. |
 | **Seating** | Face to face or side by side. Dialogs can be turned to the other player. |
 | **Menu** | In each player's own panel: new game, history with wins per colour, settings, how to play, export and import, resigning. |
-| **Display** | Light and dark theme; honeycomb, dots, meadow, waves or plain paper behind the hive; layouts for tablets, laptops and phones in both orientations. |
+| **Display** | Light and dark theme; honeycomb, dots, meadow, waves or plain paper behind the hive; always landscape on tablets and phones, however they are held. |
 | **Offline and updates** | Installable, starts and runs without a network, updates itself when it is online again, without losing a game. Both are tested on every change. |
 
 ## Screenshots
@@ -77,7 +77,7 @@ How to report a vulnerability: [SECURITY.md](SECURITY.md).
 | ![No legal move](screenshots/pass.png) **No legal move:** pass | ![White wins](screenshots/win.png) **White wins** |
 | ![Menu](screenshots/menu.png) **Menu** | ![History](screenshots/history.png) **History** |
 | ![Settings](screenshots/settings.png) **Settings** | ![Dark theme](screenshots/dark.png) **Dark theme** |
-| ![Side by side in landscape](screenshots/side-by-side.png) **Side by side** in landscape | ![Low landscape screen](screenshots/low-landscape.png) **Low screens:** one row per player |
+| ![Side by side](screenshots/side-by-side.png) **Side by side** | ![Low landscape screen](screenshots/low-landscape.png) **Low screens:** one row per player |
 | ![Insects and how to play](screenshots/guide.png) **How to play** | ![Tutorial](screenshots/tutorial.png) **Tutorial** |
 | ![Pillbug](screenshots/pillbug.png) **Pillbug** taking a tile | ![Replay](screenshots/replay.png) **Replay** of a recorded game |
 | ![Plain](screenshots/background-plain.png) **Plain** background | ![Meadow](screenshots/background-meadow.png) **Meadow** background |

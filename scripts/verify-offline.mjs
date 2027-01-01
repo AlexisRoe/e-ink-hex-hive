@@ -70,6 +70,35 @@ await page.tap("1,-1");
 await sleep(100);
 check("the game goes on offline", await countTiles(), 2);
 
+// A tablet held upright: the app is drawn sideways, and taps still hit the right space.
+await page.send("Emulation.setDeviceMetricsOverride", {
+  width: 800,
+  height: 1280,
+  deviceScaleFactor: 1,
+  mobile: true,
+});
+await page.send("Emulation.setTouchEmulationEnabled", { enabled: true });
+await sleep(500);
+check(
+  "a tablet held upright shows the app in landscape",
+  await page.evaluate(`(() => {
+    const size = (selector) => document.querySelector(selector).getBoundingClientRect();
+    const [app, black, white] = [".app", ".panel.top", ".panel:not(.top)"].map(size);
+    return [app.width, app.height, black.left > white.right].join();
+  })()`),
+  "800,1280,true",
+);
+await page.click("Spider, 2 left", WHITE_TRAY);
+await sleep(100);
+await page.tap("-1,1");
+await sleep(100);
+check("a tap hits the right space there", await countTiles(), 3);
+await page.click("Undo", WHITE_TRAY);
+await sleep(100);
+await page.send("Emulation.setTouchEmulationEnabled", { enabled: false });
+await page.send("Emulation.clearDeviceMetricsOverride");
+await sleep(500);
+
 const downloads = mkdtempSync(join(tmpdir(), "hive-export-"));
 await page.send("Browser.setDownloadBehavior", { behavior: "allow", downloadPath: downloads });
 await page.click("Menu", WHITE_TRAY);

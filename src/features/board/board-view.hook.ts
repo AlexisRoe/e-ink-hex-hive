@@ -1,5 +1,6 @@
 import { type RefObject, useCallback, useLayoutEffect, useRef, useState } from "react";
 import type { Space } from "@/engine/hive.types";
+import { areaSize, isAppSideways } from "./board-area.utils";
 import {
   fitView,
   MAX_SCALE,
@@ -15,11 +16,11 @@ import {
 /** Size assumed until the board area has been measured. */
 const FALLBACK_SIZE: Size = { width: 800, height: 600 };
 
-/** Measured size of an element. */
+/** Measured size of an element, as the players see it. */
 function measure(element: Element | null): Size {
   const rect = element?.getBoundingClientRect();
 
-  return rect?.width && rect.height ? { width: rect.width, height: rect.height } : FALLBACK_SIZE;
+  return rect?.width && rect.height ? areaSize(rect, isAppSideways()) : FALLBACK_SIZE;
 }
 
 /** The visible part of the board and the actions that change it. */
