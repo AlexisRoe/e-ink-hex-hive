@@ -1,3 +1,4 @@
+import { Button } from "e-ink-ui-lib";
 import type { ReactNode } from "react";
 import { TILE_NAMES, WHITE } from "@/engine/hive.constants";
 import type { TileType } from "@/engine/hive.types";
@@ -54,9 +55,7 @@ export function RulesDialog({ onClose }: { onClose: () => void }) {
         </p>
       </div>
       <div className="row">
-        <button type="button" className="pri" onClick={onClose}>
-          Close
-        </button>
+        <Button onClick={onClose}>Close</Button>
       </div>
     </Modal>
   );

@@ -1,3 +1,4 @@
+import { useInterval } from "e-ink-ui-lib";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { type AutoRefreshTurns, REFRESH_FRAME_MS } from "@/config/app.config";
 
@@ -28,13 +29,11 @@ export function useScreenRefresh(turnsTaken: number, everyTurns: AutoRefreshTurn
     if (hasAdvanced && everyTurns > 0 && turnsTaken % everyTurns === 0) refresh();
   }, [turnsTaken, everyTurns, refresh]);
 
-  useEffect(() => {
-    if (frame === null) return;
-
-    const timer = setTimeout(() => setFrame(frame === "black" ? "white" : null), REFRESH_FRAME_MS);
-
-    return () => clearTimeout(timer);
-  }, [frame]);
+  // Black turns white, white disappears; without a frame the interval is paused.
+  useInterval(
+    () => setFrame(frame === "black" ? "white" : null),
+    frame === null ? null : REFRESH_FRAME_MS,
+  );
 
   return { frame, refresh };
 }

@@ -5,6 +5,7 @@ import { resolve } from "node:path";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
+import { einkUiLibScript, einkUiLibStyles } from "./eink-ui-lib.plugin.ts";
 
 const isTest = process.env.VITEST === "true";
 const APP_TITLE = "Hive";
@@ -37,8 +38,10 @@ export default defineConfig({
   define: {
     __BUILD_INFO__: JSON.stringify(buildInfo),
   },
+  css: { postcss: { plugins: [einkUiLibStyles] } },
   plugins: [
     react(),
+    einkUiLibScript,
     VitePWA({
       registerType: "autoUpdate",
       injectRegister: false,

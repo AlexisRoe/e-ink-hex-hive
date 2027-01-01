@@ -29,6 +29,9 @@ Use `npm ci` to install. Node version: `.nvmrc` (`nvm use`).
 - Change only DOM nodes that show something new (ADR 0008). The view must not move when a tile is selected.
 - SVG only through JSX; never `innerHTML` or `dangerouslySetInnerHTML`.
 - Tile colours are fixed in both themes.
+- Use e-ink-ui-lib before writing a control (ADR 0018): `Button` (primary), `Button.Outlined` (others, `size="sm"` for minor ones), `Checkbox`, `Input` (`useClear={false}`), `Table` (`stickyHeader wrap`, rows `selectable={false}`), `Title`, `useEventListener`, `useInterval`, `useDebounce`. Plain `<button className="pri">` and `sm` look the same.
+- A component not used before also needs its CSS block in `USED_BLOCKS` of `eink-ui-lib.plugin.ts`; its styles are missing from dev and build otherwise. Never import from `e-ink-ui-lib` what ADR 0018 keeps local (`Modal`, `Tabs`, `ThemeProvider`).
+- Shared wrappers in `src/features/dialogs/`: `Modal` (title, Escape, turning; `list` keeps all but `.scroll` in place), `Tabs` (constant height), `RadioGroup` (typed values: `legend`, `options`, `value`, `onChange`). Put buttons in `<div className="row">`.
 
 ## File naming
 Suffix states the purpose: `*.component.tsx`, `*.hook.ts`, `*.store.ts`, `*.utils.ts`, `*.constants.ts`, `*.config.ts`, `*.types.ts`, tests `*.test.ts(x)` co-located. Lowercase, dash-separated.

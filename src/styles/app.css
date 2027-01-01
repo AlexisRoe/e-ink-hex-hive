@@ -25,6 +25,18 @@
   --veil: rgba(0, 0, 0, 0.6);
   color-scheme: dark;
 }
+/* Design tokens of e-ink-ui-lib, set from the theme above. */
+:root {
+  --eink-color-primary: var(--ink);
+  --eink-color-secondary: var(--paper);
+  --eink-color-background: var(--paper);
+  --eink-color-disabled: var(--mid);
+  --eink-color-grey-70: var(--soft);
+  --eink-color-grey-90: var(--paper);
+  --eink-color-grey-95: var(--paper);
+  --eink-font-family-main: inherit;
+  --eink-font-family-secondary: inherit;
+}
 * {
   box-sizing: border-box;
   min-width: 0;
@@ -81,7 +93,20 @@ a:focus-visible {
   outline-offset: 2px;
 }
 button.sm {
-  min-height: 40px;
+  min-height: 46px;
+  font-size: 14px;
+  font-weight: 400;
+}
+/* Library buttons look like the plain ones. */
+.eink-button {
+  border-radius: 8px;
+  padding: 6px 10px;
+  line-height: inherit;
+}
+.eink-button--outlined {
+  background: var(--paper);
+}
+.eink-button--sm {
   font-size: 14px;
   font-weight: 400;
 }
@@ -418,14 +443,14 @@ button.sm {
   flex: 1 1 140px;
   width: auto;
 }
-.box label {
+.box label:where(:not([class*="eink-"])) {
   display: flex;
   align-items: center;
   gap: 10px;
   margin: 8px 0;
   font-size: 16px;
 }
-.box input[type="text"] {
+.box input[type="text"]:where(:not([class*="eink-"])) {
   font: inherit;
   font-size: 16px;
   padding: 8px;
@@ -439,13 +464,83 @@ button.sm {
   align-items: flex-start;
   line-height: 26px;
 }
-.box input[type="checkbox"],
-.box input[type="radio"] {
+.box input[type="checkbox"]:where(:not([class*="eink-"])),
+.box input[type="radio"]:where(:not([class*="eink-"])) {
   width: 26px;
   height: 26px;
   margin: 0;
   flex: none;
   accent-color: var(--ink);
+}
+/* Library form fields: finger-sized rows, labels as written, names next to their hexagon. */
+.eink-checkbox,
+.eink-radio-input {
+  position: relative;
+  min-height: 44px;
+  gap: 10px;
+}
+.eink-checkbox__box,
+.eink-radio-input__circle {
+  width: 26px;
+  height: 26px;
+}
+.eink-checkbox__check {
+  width: 20px;
+  height: 20px;
+  stroke-width: 3;
+}
+.eink-radio-input__dot {
+  width: 14px;
+  height: 14px;
+}
+/* A mark in a hidden tab panel stays hidden. */
+.eink-checkbox__input:checked ~ .eink-checkbox__box .eink-checkbox__check,
+.eink-radio-input__input:checked ~ .eink-radio-input__circle .eink-radio-input__dot {
+  visibility: inherit;
+}
+.eink-label--form {
+  font-size: 16px;
+  text-transform: none;
+}
+.eink-radio-group {
+  gap: 0;
+  margin: 8px 0;
+}
+.eink-radio-group__items--horizontal {
+  gap: 0 18px;
+}
+.eink-input {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0;
+}
+.eink-input__label {
+  flex: none;
+  display: flex;
+  margin: 0;
+}
+.eink-input__control {
+  border-radius: 6px;
+}
+.eink-input__field {
+  padding: 0 10px;
+  font-weight: 400;
+  appearance: none;
+}
+/* Library table: columns as wide as their content needs. */
+.eink-table {
+  table-layout: auto;
+}
+.eink-table .eink-table-header-cell,
+.eink-table .eink-table-cell {
+  padding: 6px;
+  line-height: 1.3;
+}
+.eink-table .eink-table-header-cell {
+  font-size: 15px;
+  letter-spacing: 0;
+  text-transform: none;
 }
 .box fieldset {
   border: 0;
@@ -511,6 +606,11 @@ button.sm {
   gap: 10px 20px;
 }
 @media (max-width: 640px) {
+  .eink-table .eink-table-header-cell,
+  .eink-table .eink-table-cell {
+    padding: 6px 3px;
+    font-size: 13px;
+  }
   .tabs {
     gap: 2px;
   }
@@ -567,7 +667,7 @@ th.n {
   overflow: auto;
 }
 /* The line is a shadow because collapsed borders do not stick with the cell. */
-.box.list th {
+.box.list th:where(:not([class*="eink-"])) {
   position: sticky;
   top: 0;
   background: var(--paper);

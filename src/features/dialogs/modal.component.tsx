@@ -1,5 +1,5 @@
+import { IconRefresh, Title, useEventListener } from "e-ink-ui-lib";
 import { type ReactNode, useEffect, useRef } from "react";
-import { TurnIcon } from "@/features/panel/icons.component";
 import { useDialogFlip } from "./dialog-flip.hook";
 
 /** Props of {@link Modal}. */
@@ -26,15 +26,13 @@ export function Modal({ title, onClose, children, list = false }: ModalProps) {
     boxRef.current?.focus();
   }, []);
 
-  useEffect(() => {
-    /** Closes the dialog on Escape. */
-    const onKey = (event: KeyboardEvent) => {
+  useEventListener(
+    "keydown",
+    (event) => {
       if (event.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKey);
-
-    return () => document.removeEventListener("keydown", onKey);
-  }, [onClose]);
+    },
+    document,
+  );
 
   return (
     <div className={flipped ? "dlg flip" : "dlg"}>
@@ -53,10 +51,12 @@ export function Modal({ title, onClose, children, list = false }: ModalProps) {
             aria-label="Turn to the other player"
             onClick={turn}
           >
-            <TurnIcon />
+            <IconRefresh size={24} stroke={2.4} aria-hidden="true" />
           </button>
         )}
-        <h2 id="dlg-title">{title}</h2>
+        <Title size="2" id="dlg-title">
+          {title}
+        </Title>
         {children}
       </div>
     </div>
