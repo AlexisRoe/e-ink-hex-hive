@@ -69,11 +69,42 @@
     ]
   },
   {
-    "name": "rules",
+    "name": "guide",
     "width": 800,
     "height": 960,
     "scale": 2,
-    "steps": [{ "click": "Menu", "within": ".panel:not(.top) button" }, { "click": "Rules" }]
+    "steps": [
+      { "click": "Menu", "within": ".panel:not(.top) button" },
+      { "click": "How to play" },
+      { "click": "Contents" },
+      { "click": "Spider" }
+    ]
+  },
+  {
+    "name": "guide-pillbug",
+    "width": 800,
+    "height": 960,
+    "scale": 2,
+    "steps": [
+      { "click": "Menu", "within": ".panel:not(.top) button" },
+      { "click": "How to play" },
+      { "click": "Contents" },
+      { "click": "Pillbug ability" }
+    ]
+  },
+  {
+    "name": "tutorial",
+    "width": 800,
+    "height": 960,
+    "scale": 2,
+    "steps": [
+      { "click": "Menu", "within": ".panel:not(.top) button" },
+      { "click": "How to play" },
+      { "click": "Contents" },
+      { "click": "Beetle" },
+      { "click": "Try it" },
+      { "tap": "0,0" }
+    ]
   },
   {
     "name": "history",

@@ -282,7 +282,7 @@ describe("menus", () => {
 
   it("turns a dialog to the other player and closes on Escape", () => {
     render(<App />);
-    openMenu("Rules");
+    openMenu("How to play");
     fireEvent.click(button("Turn to the other player"));
     expect(document.querySelector(".dlg")).toHaveClass("flip");
     fireEvent.keyDown(document, { key: "Escape" });

@@ -36,10 +36,11 @@ function clickInPage(name, within) {
   button.click();
 }
 
-/** Runs in the page: taps the centre of a space. */
+/** Runs in the page: taps the centre of a space, in the tutorial while it is open. */
 function tapInPage(space) {
-  const target = document.querySelector(`[data-target="${space}"]`);
-  const element = target ?? document.querySelector(`[data-space="${space}"] polygon`);
+  const board = [...document.querySelectorAll("svg.board")].at(-1);
+  const target = board.querySelector(`[data-target="${space}"]`);
+  const element = target ?? board.querySelector(`[data-space="${space}"] polygon`);
 
   if (!element) throw new Error(`no space ${space}`);
 
@@ -51,7 +52,6 @@ function tapInPage(space) {
     clientX: rect.x + rect.width / 2,
     clientY: rect.y + rect.height / 2,
   };
-  const board = document.querySelector("svg.board");
   // A synthetic pointer cannot be captured.
   board.setPointerCapture = () => {};
   board.dispatchEvent(new PointerEvent("pointerdown", at));

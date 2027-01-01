@@ -1,6 +1,6 @@
 # User interface
 
-What the app shows and how it reacts. Reasons are in the ADRs on [repaint](../decisions/0008-minimal-repaint.md), [gestures](../decisions/0009-board-gestures.md), [layout](../decisions/0010-layout-and-menu.md) and [chess clock](../decisions/0017-chess-clock.md).
+What the app shows and how it reacts. Reasons are in the ADRs on [repaint](../decisions/0008-minimal-repaint.md), [gestures](../decisions/0009-board-gestures.md), [layout](../decisions/0010-layout-and-menu.md), [chess clock](../decisions/0017-chess-clock.md) and [guide and tutorial](../decisions/0020-guide-and-tutorial.md).
 
 ## Screen
 
@@ -82,7 +82,7 @@ Off by default. The setting applies from the next game on; a game without a move
 
 ## Dialogs
 
-Menu (New game, History, Settings, Rules, resign), confirmation before abandoning a game, result, history with wins per colour, settings, rules. Face to face, the menu faces the player who opened it, the result faces the winner. Every dialog stays that way and has a button that turns it to the other player.
+Menu (New game, History, Settings, How to play, resign), confirmation before abandoning a game, result, history with wins per colour, settings, [how to play](#how-to-play). Face to face, the menu faces the player who opened it, the result faces the winner. Every dialog stays that way and has a button that turns it to the other player.
 
 | Setting | Values | Default |
 | --- | --- | --- |
@@ -95,3 +95,34 @@ Menu (New game, History, Settings, Rules, resign), confirmation before abandonin
 | Optional insects | mosquito, ladybug, pillbug, each on or off | all off |
 
 Optional insects apply from the next game. A game without any move takes them over at once.
+
+## How to play
+
+Opened from the menu, never by itself. It faces the player who opened it and can be turned like every dialog. The running game and the history stay as they are, and a chess clock stands still.
+
+### Guide
+
+Pages turned with **Back** and **Next**: the goal, placing, the queen by turn four, one page per insect, one hive, narrow gaps, stacks, passing and the marks on the board. The pages about the optional insects come last and are marked as optional. **Contents** lists all pages. Every page has the same height, so the buttons do not move.
+
+Each page has one picture, or two for the pillbug's ability: a small board with White to move that cannot be played on. It uses the marks of the game, plus two of its own:
+
+| Mark | Meaning |
+| --- | --- |
+| Cross | The selected tile cannot go to this space; on a tile: the tile is pinned |
+| Arrow | One way the selected tile can take |
+
+### Tutorial
+
+Ten exercises: placing a tile, one per insect of the base game, winning by surrounding the queen, and the three optional insects, marked as optional. **Start the tutorial** begins with the first one. **Try it** on a page opens the exercise that fits it.
+
+Each exercise is one turn for White on a small board, with the same taps as in the game.
+
+| Tap | Result |
+| --- | --- |
+| Right tile | Selects it, as in the game. |
+| Other tile, or a space while nothing is selected | One sentence says which tile to use, or why this one cannot move. |
+| Space the selected tile cannot reach | One sentence says why. The tile stays selected, unlike in the game. |
+| Legal space that does not solve the exercise | One sentence says what is missing. Nothing moves. |
+| Right space | The tile moves, one sentence confirms it and **Skip** becomes **Next**. |
+
+**Back to guide** returns to the page the exercise was opened from, **Close** to the game. Nothing about the tutorial is stored.

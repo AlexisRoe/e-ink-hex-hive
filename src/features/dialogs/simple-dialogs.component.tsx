@@ -16,8 +16,8 @@ interface MenuDialogProps {
   onHistory: () => void;
   /** Opens the settings. */
   onSettings: () => void;
-  /** Opens the rules. */
-  onRules: () => void;
+  /** Opens the guide. */
+  onGuide: () => void;
   /** The given player resigns. */
   onResign: (player: Player) => void;
   /** Closes the menu. */
@@ -31,7 +31,7 @@ export function MenuDialog({
   onNew,
   onHistory,
   onSettings,
-  onRules,
+  onGuide,
   onResign,
   onClose,
 }: MenuDialogProps) {
@@ -49,8 +49,8 @@ export function MenuDialog({
         <button type="button" onClick={onSettings}>
           Settings
         </button>
-        <button type="button" onClick={onRules}>
-          Rules
+        <button type="button" onClick={onGuide}>
+          How to play
         </button>
       </div>
       {canResign && (

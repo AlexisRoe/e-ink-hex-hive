@@ -10,7 +10,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - Optional expansion tiles: mosquito, ladybug and pillbug, each off by default.
 - Board with legal spaces, last-move marks, stack contents, zoom, pan and unlimited undo.
 - Trays and dialogs for face-to-face or side-by-side seating.
-- Menu with new game, history, settings, rules and resigning.
+- Menu with new game, history, settings, how to play and resigning.
+- Illustrated guide "How to play" and a short interactive tutorial, both including the optional insects.
 - Undo, zoom, center, refresh and menu as icons in each player's panel.
 - Board backgrounds: honeycomb (default), dots, meadow, waves or plain.
 - Optional chess clock with 10, 20, 30 or 60 minutes per player.
