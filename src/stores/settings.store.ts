@@ -37,7 +37,7 @@ export const DEFAULT_SETTINGS: Readonly<SettingsData> = {
   flip: true,
   theme: "light",
   autoRefresh: 0,
-  background: "plain",
+  background: "honeycomb",
 };
 
 /**

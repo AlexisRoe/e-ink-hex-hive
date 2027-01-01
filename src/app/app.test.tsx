@@ -289,19 +289,19 @@ describe("menus", () => {
 });
 
 describe("board background", () => {
-  it("is plain at first and clears the pattern around tiles", () => {
+  it("is a honeycomb at first, stays still during a move and can be turned off", () => {
     loadGame(OPENING);
     render(<App />);
-    expect(screen.queryByTestId("backdrop")).toBeNull();
-    fireEvent.click(tool("Menu"));
-    fireEvent.click(button("Settings"));
-    fireEvent.click(screen.getByLabelText("Honeycomb"));
-    fireEvent.click(button("Save"));
     const changes = watch(screen.getByTestId("backdrop"));
     tap("-1,0");
     tap("-1,1");
     expect(gameState().game.moves).toHaveLength(5);
     expect(changes()).toEqual([]);
+    fireEvent.click(tool("Menu"));
+    fireEvent.click(button("Settings"));
+    fireEvent.click(screen.getByLabelText("Plain"));
+    fireEvent.click(button("Save"));
+    expect(screen.queryByTestId("backdrop")).toBeNull();
   });
 });
 

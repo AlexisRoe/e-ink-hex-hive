@@ -177,7 +177,7 @@
     "steps": [{ "tap": "0,-1" }]
   },
   {
-    "name": "background-honeycomb",
+    "name": "background-plain",
     "width": 800,
     "height": 960,
     "scale": 2,
@@ -189,7 +189,7 @@
         "flip": true,
         "theme": "light",
         "autoRefresh": 0,
-        "background": "honeycomb"
+        "background": "plain"
       }
     }
   },

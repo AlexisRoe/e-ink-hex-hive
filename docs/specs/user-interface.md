@@ -57,5 +57,5 @@ Menu (New game, History, Settings, Rules, resign), confirmation before abandonin
 | Player names | up to 16 characters | White, Black |
 | Seating | face to face, side by side | face to face |
 | Theme | light, dark | light |
-| Board background | plain, honeycomb, dots, meadow, waves | plain |
+| Board background | plain, honeycomb, dots, meadow, waves | honeycomb |
 | Automatic refresh | off, every 5, 10 or 20 turns | off |

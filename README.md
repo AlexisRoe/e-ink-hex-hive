@@ -60,7 +60,7 @@ How to report a vulnerability: [SECURITY.md](SECURITY.md).
 | **E-ink** | Minimal redraws, a Refresh button against ghost images, optionally every 5, 10 or 20 turns. |
 | **Seating** | Face to face or side by side. Dialogs can be turned to the other player. |
 | **Menu** | In each player's own panel: new game, history with wins per colour, settings, rules, resigning. |
-| **Display** | Light and dark theme; plain, honeycomb, dots, meadow or waves behind the hive; layouts for tablets, laptops and phones in both orientations. |
+| **Display** | Light and dark theme; honeycomb, dots, meadow, waves or plain paper behind the hive; layouts for tablets, laptops and phones in both orientations. |
 | **Offline and updates** | Installable, starts and runs without a network, updates itself when it is online again, without losing a game. Both are tested on every change. |
 
 ## Screenshots
@@ -72,7 +72,7 @@ How to report a vulnerability: [SECURITY.md](SECURITY.md).
 | ![Menu](screenshots/menu.png) **Menu** | ![History](screenshots/history.png) **History** |
 | ![Settings](screenshots/settings.png) **Settings** | ![Dark theme](screenshots/dark.png) **Dark theme** |
 | ![Side by side in landscape](screenshots/side-by-side.png) **Side by side** in landscape | ![Low landscape screen](screenshots/low-landscape.png) **Low screens:** one row per player |
-| ![Honeycomb](screenshots/background-honeycomb.png) **Honeycomb** background | ![Meadow](screenshots/background-meadow.png) **Meadow** background |
+| ![Plain](screenshots/background-plain.png) **Plain** background | ![Meadow](screenshots/background-meadow.png) **Meadow** background |
 | ![Dots](screenshots/background-dots.png) **Dots** background | ![Waves](screenshots/background-waves.png) **Waves** background |
 
 ## Architecture
