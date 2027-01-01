@@ -1,7 +1,7 @@
 // Drives headless Chrome over the DevTools protocol, without dependencies
 // (Node's built-in WebSocket). Chrome's path can be set with CHROME_PATH.
 import { spawn } from "node:child_process";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -58,14 +58,15 @@ function tapInPage(space) {
   board.dispatchEvent(new PointerEvent("pointerup", at));
 }
 
-/** Starts Chrome on `port` and returns functions to control its page. */
-export async function startChrome(port) {
+/** Starts Chrome on a free port and returns functions to control its page. */
+export async function startChrome() {
+  const profile = mkdtempSync(join(tmpdir(), "hive-chrome-"));
   const chrome = spawn(
     CHROME,
     [
       "--headless=new",
-      `--remote-debugging-port=${port}`,
-      `--user-data-dir=${mkdtempSync(join(tmpdir(), "hive-chrome-"))}`,
+      "--remote-debugging-port=0",
+      `--user-data-dir=${profile}`,
       "--no-first-run",
       "--hide-scrollbars",
       "about:blank",
@@ -75,6 +76,8 @@ export async function startChrome(port) {
   process.on("exit", () => chrome.kill());
 
   const page = await waitFor("Chrome", async () => {
+    // Chrome writes the port it chose into its profile.
+    const [port] = readFileSync(join(profile, "DevToolsActivePort"), "utf8").split("\n");
     const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
 
     return targets.find((target) => target.type === "page");

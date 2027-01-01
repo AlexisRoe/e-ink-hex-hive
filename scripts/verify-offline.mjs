@@ -10,8 +10,6 @@ import { extname, join, normalize } from "node:path";
 import { sleep, startChrome, waitFor } from "./chrome.mjs";
 
 const DIST = join(import.meta.dirname, "../dist");
-const PORT = 4199;
-const URL_BASE = `http://localhost:${PORT}/`;
 const CONTENT_TYPES = {
   ".html": "text/html",
   ".js": "text/javascript",
@@ -40,7 +38,7 @@ const HEADERS = Object.fromEntries(
 let served = DIST;
 
 const server = createServer((request, response) => {
-  const path = normalize(new URL(request.url, URL_BASE).pathname);
+  const path = normalize(new URL(request.url, "http://localhost").pathname);
   const file = path === "/" ? "/index.html" : path;
 
   try {
@@ -62,8 +60,11 @@ function check(what, actual, expected) {
   console.log(`ok  ${what}`);
 }
 
-await new Promise((listening) => server.listen(PORT, listening));
-const page = await startChrome(9334);
+await new Promise((listening) => server.listen(0, listening));
+/** Free port chosen by the system; the update is served on the same one. */
+const PORT = server.address().port;
+const URL_BASE = `http://localhost:${PORT}/`;
+const page = await startChrome();
 const isReady = () => page.evaluate(`Boolean(document.querySelector("svg.board"))`);
 const countTiles = () => page.evaluate(`document.querySelectorAll("[data-space]").length`);
 const WHITE_TRAY = ".panel:not(.top) button";

@@ -42,7 +42,7 @@ function resetPage(storage) {
 /** Time for the page to settle after a step. */
 const STEP_MS = 60;
 
-const page = await startChrome(9333);
+const page = await startChrome();
 const isReady = () => page.evaluate(`Boolean(document.querySelector("svg.board"))`);
 
 // Scenes replace the storage, so the service worker of an earlier build must not interfere.
