@@ -33,6 +33,23 @@ It shares its structure with [e-ink-backgammon](https://github.com/AlexisRoe/e-i
 
 The full rules are in the app under **Menu → Rules** and in the [rules specification](docs/specs/game-rules.md).
 
+## Security by design
+
+Security was part of the design from the start, not added at the end. The principles and what they mean here:
+
+| Principle | In this game |
+| --- | --- |
+| **Collect nothing** | No account, no backend, no analytics; the app sets no cookies. Games, names and settings never leave the device. |
+| **Small attack surface** | Static files only and no third-party requests; even the font is self-hosted. Three runtime libraries besides the font: React, React DOM and zustand. |
+| **Trust no input** | Saved data is checked when it is loaded, and a saved game is replayed move by move through the rules. A manipulated game cannot produce an impossible position ([ADR 0005](docs/decisions/0005-store-the-move-list.md)). |
+| **Deny by default** | A strict Content-Security-Policy allows only the app's own files: no inline scripts, no `eval`, Trusted Types required. The Permissions-Policy turns off camera, microphone, location and sensors ([`public/_headers`](public/_headers)). |
+| **Least privilege** | GitHub workflows can only read; the release job alone may write. No Cloudflare credentials are stored in GitHub. |
+| **Secure supply chain** | Exact versions, no install scripts, signature checks, actions pinned to commits, updates only after a 7-day cooldown ([ADR 0002](docs/decisions/0002-supply-chain-hardening.md)). |
+| **Check every change** | Eleven required checks before a merge, among them CodeQL, dependency review, secret scanning and a workflow audit ([ADR 0012](docs/decisions/0012-required-checks-and-releases.md)). |
+| **Keep devices current** | Installed apps update themselves, so fixes arrive without anyone having to act ([ADR 0003](docs/decisions/0003-offline-first-automatic-updates.md)). |
+
+How to report a vulnerability: [SECURITY.md](SECURITY.md).
+
 ## Features
 
 | Area | What you get |
@@ -42,9 +59,9 @@ The full rules are in the app under **Menu → Rules** and in the [rules specifi
 | **Undo** | Any number of turns, also after the end of a game. |
 | **E-ink** | Minimal redraws, a Refresh button against ghost images, optionally every 5, 10 or 20 turns. |
 | **Seating** | Face to face or side by side. Dialogs can be turned to the other player. |
-| **Menu** | New game, history with wins per colour, settings, rules, resigning. |
-| **Display** | Light and dark theme; layouts for tablets, laptops and phones in both orientations. |
-| **Offline and updates** | Installable, starts and runs without a network, updates itself without losing a game. |
+| **Menu** | In each player's own panel: new game, history with wins per colour, settings, rules, resigning. |
+| **Display** | Light and dark theme; plain, honeycomb, dots, meadow or waves behind the hive; layouts for tablets, laptops and phones in both orientations. |
+| **Offline and updates** | Installable, starts and runs without a network, updates itself when it is online again, without losing a game. Both are tested on every change. |
 
 ## Screenshots
 
@@ -55,6 +72,8 @@ The full rules are in the app under **Menu → Rules** and in the [rules specifi
 | ![Menu](screenshots/menu.png) **Menu** | ![History](screenshots/history.png) **History** |
 | ![Settings](screenshots/settings.png) **Settings** | ![Dark theme](screenshots/dark.png) **Dark theme** |
 | ![Side by side in landscape](screenshots/side-by-side.png) **Side by side** in landscape | ![Low landscape screen](screenshots/low-landscape.png) **Low screens:** one row per player |
+| ![Honeycomb](screenshots/background-honeycomb.png) **Honeycomb** background | ![Meadow](screenshots/background-meadow.png) **Meadow** background |
+| ![Dots](screenshots/background-dots.png) **Dots** background | ![Waves](screenshots/background-waves.png) **Waves** background |
 
 ## Architecture
 
@@ -66,8 +85,8 @@ src/
   features/
     board/      SVG board, view (fit, zoom, pan), gestures, tap decisions
     tiles/      tile and insect drawings
-    panel/      status line and tray of a player
-    toolbar/    buttons next to the board
+    panel/      status line, tools and tray of a player
+    toolbar/    icon buttons in the panels: undo, zoom, center, refresh, menu
     dialogs/    menu, settings, history, rules, results
   hooks/        PWA update, Trusted Types, theme, screen refresh
   app/          game-screen logic and composition
@@ -85,7 +104,7 @@ npm ci
 npm run dev             # development server
 npm run check           # lint, types, tests with coverage, build
 npm run security        # npm audit and signatures
-npm run verify:offline  # play the build with the server stopped
+npm run verify:offline  # play offline, then update to a new build
 npm run screenshots     # README screenshots, needs `npm run preview`
 ```
 

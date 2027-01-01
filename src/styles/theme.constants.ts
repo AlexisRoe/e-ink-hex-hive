@@ -10,6 +10,9 @@ export const MARK = "var(--mark)";
 /** Light grey of empty tray places. */
 export const SOFT = "var(--soft)";
 
+/** Faint colour of the board pattern. */
+export const PATTERN = "var(--pattern)";
+
 /** White of the tiles, the same in both themes. */
 export const TILE_WHITE = "#fff";
 

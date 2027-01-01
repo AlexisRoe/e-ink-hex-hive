@@ -10,11 +10,13 @@ const panel = (name: "White" | "Black") => screen.getByRole("region", { name });
 const button = (name: string | RegExp) => screen.getByRole("button", { name });
 const tray = (player: "White" | "Black", tile: RegExp) =>
   within(panel(player)).getByRole("button", { name: tile });
+/** A tool button in White's panel. */
+const tool = (name: string) => within(panel("White")).getByRole("button", { name });
 const targets = () =>
   [...document.querySelectorAll("[data-target]")].map((element) =>
     element.getAttribute("data-target"),
   );
-const viewTransform = () => board().querySelector("g")?.getAttribute("transform") ?? "";
+const viewTransform = () => screen.getByTestId("view").getAttribute("transform") ?? "";
 
 /** Pixel position of a space, from the view that is drawn. */
 function pixel(space: string): Point {
@@ -111,7 +113,7 @@ describe("taking turns", () => {
     expect(panel("White")).toHaveTextContent("You have no legal move");
     fireEvent.click(button("Pass"));
     expect(gameState().position.turn).toBe(1);
-    fireEvent.click(button("Undo"));
+    fireEvent.click(tool("Undo"));
     expect(button("Pass")).toBeInTheDocument();
   });
 });
@@ -144,9 +146,9 @@ describe("view", () => {
     loadGame(OPENING);
     render(<App />);
     const initial = viewTransform();
-    fireEvent.click(button("Zoom out"));
+    fireEvent.click(tool("Zoom out"));
     expect(viewTransform()).not.toBe(initial);
-    fireEvent.click(button("Center"));
+    fireEvent.click(tool("Center"));
     expect(viewTransform()).toBe(initial);
   });
 
@@ -182,9 +184,34 @@ describe("view", () => {
   });
 });
 
+describe("tools in the panels", () => {
+  it("opens the menu facing the player who tapped it", () => {
+    render(<App />);
+    fireEvent.click(within(panel("Black")).getByRole("button", { name: "Menu" }));
+    expect(document.querySelector(".dlg")).toHaveClass("flip");
+    fireEvent.click(button("Back to game"));
+    fireEvent.click(tool("Menu"));
+    expect(document.querySelector(".dlg")).not.toHaveClass("flip");
+  });
+
+  it("offers Undo to both players once there is a move", () => {
+    render(<App />);
+    expect(tool("Undo")).toBeDisabled();
+    act(() => gameState().play(["p", "A", "0,0"]));
+    fireEvent.click(within(panel("Black")).getByRole("button", { name: "Undo" }));
+    expect(gameState().game.moves).toEqual([]);
+  });
+
+  it("refreshes the screen", () => {
+    render(<App />);
+    fireEvent.click(tool("Refresh"));
+    expect(document.querySelector(".refresh.black")).toBeInTheDocument();
+  });
+});
+
 describe("menus", () => {
   const openMenu = (item: string) => {
-    fireEvent.click(button("Menu"));
+    fireEvent.click(tool("Menu"));
     fireEvent.click(button(item));
   };
 
@@ -261,6 +288,23 @@ describe("menus", () => {
   });
 });
 
+describe("board background", () => {
+  it("is plain at first and clears the pattern around tiles", () => {
+    loadGame(OPENING);
+    render(<App />);
+    expect(screen.queryByTestId("backdrop")).toBeNull();
+    fireEvent.click(tool("Menu"));
+    fireEvent.click(button("Settings"));
+    fireEvent.click(screen.getByLabelText("Honeycomb"));
+    fireEvent.click(button("Save"));
+    const changes = watch(screen.getByTestId("backdrop"));
+    tap("-1,0");
+    tap("-1,1");
+    expect(gameState().game.moves).toHaveLength(5);
+    expect(changes()).toEqual([]);
+  });
+});
+
 describe("minimal repaint for e-ink", () => {
   it("selecting a tile leaves the other player's panel and the view alone", () => {
     loadGame(OPENING);
@@ -287,7 +331,7 @@ describe("minimal repaint for e-ink", () => {
   it("the menu leaves the board and both panels alone", () => {
     render(<App />);
     const regions = [board(), panel("White"), panel("Black")].map(watch);
-    fireEvent.click(button("Menu"));
+    fireEvent.click(tool("Menu"));
     for (const changes of regions) expect(changes()).toEqual([]);
   });
 });

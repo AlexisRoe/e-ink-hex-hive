@@ -1,5 +1,10 @@
 import { useState } from "react";
-import { AUTO_REFRESH_TURNS, type AutoRefreshTurns, NAME_MAX_LENGTH } from "@/config/app.config";
+import {
+  AUTO_REFRESH_TURNS,
+  type AutoRefreshTurns,
+  type BoardBackground,
+  NAME_MAX_LENGTH,
+} from "@/config/app.config";
 import { BUILD_INFO, type BuildInfo } from "@/config/build-info.config";
 import { BLACK, WHITE } from "@/engine/hive.constants";
 import type { Player } from "@/engine/hive.types";
@@ -30,6 +35,15 @@ type Seating = "opposite" | "same";
 const SEATING_OPTIONS: readonly RadioOption<Seating>[] = [
   { value: "opposite", label: "Face to face" },
   { value: "same", label: "Side by side" },
+];
+
+/** Choices for the board background. */
+const BACKGROUND_OPTIONS: readonly RadioOption<BoardBackground>[] = [
+  { value: "plain", label: "Plain" },
+  { value: "honeycomb", label: "Honeycomb" },
+  { value: "dots", label: "Dots" },
+  { value: "meadow", label: "Meadow" },
+  { value: "waves", label: "Waves" },
 ];
 
 /** Choices for the automatic refresh. */
@@ -136,6 +150,7 @@ export function SettingsDialog({
     flip: settings.flip,
     theme: settings.theme,
     autoRefresh: settings.autoRefresh,
+    background: settings.background,
   });
 
   /** Changes some form fields. */
@@ -204,6 +219,14 @@ export function SettingsDialog({
             options={THEME_OPTIONS}
             value={form.theme}
             onChange={(theme) => edit({ theme })}
+            stacked
+          />
+          <RadioGroup
+            name="background"
+            legend="Board background"
+            options={BACKGROUND_OPTIONS}
+            value={form.background}
+            onChange={(background) => edit({ background })}
             stacked
           />
           <RadioGroup

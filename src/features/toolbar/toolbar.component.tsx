@@ -1,57 +1,55 @@
-/** Props of {@link Toolbar}. */
-interface ToolbarProps {
+import { ToolIcon } from "./tool-icon.component";
+
+/** Actions that do not belong to a turn. */
+export type Tool = "undo" | "zoomOut" | "zoomIn" | "center" | "refresh" | "menu";
+
+/** Name of each tool, in display order. */
+const TOOLS: readonly (readonly [Tool, string])[] = [
+  ["undo", "Undo"],
+  ["zoomOut", "Zoom out"],
+  ["zoomIn", "Zoom in"],
+  ["center", "Center"],
+  ["refresh", "Refresh"],
+  ["menu", "Menu"],
+];
+
+/** Which of the tools that can be unavailable are usable now. */
+export interface ToolState {
   /** There is something to take back. */
   canUndo: boolean;
   /** False at the largest zoom. */
   canZoomIn: boolean;
   /** False at the smallest zoom. */
   canZoomOut: boolean;
-  /** Takes back the last turn. */
-  onUndo: () => void;
-  /** Opens the menu. */
-  onMenu: () => void;
-  /** Zooms in. */
-  onZoomIn: () => void;
-  /** Zooms out. */
-  onZoomOut: () => void;
-  /** Shows the whole hive. */
-  onCenter: () => void;
-  /** Clears ghost images from the e-ink screen. */
-  onRefresh: () => void;
 }
 
-/** Buttons both players share, next to the board. */
-export function Toolbar(props: ToolbarProps) {
+/** Props of {@link Toolbar}. */
+interface ToolbarProps extends ToolState {
+  /** A tool was tapped. */
+  onTool: (tool: Tool) => void;
+}
+
+/** Icon buttons in a player's panel. */
+export function Toolbar({ canUndo, canZoomIn, canZoomOut, onTool }: ToolbarProps) {
+  const isDisabled = (tool: Tool) =>
+    (tool === "undo" && !canUndo) ||
+    (tool === "zoomIn" && !canZoomIn) ||
+    (tool === "zoomOut" && !canZoomOut);
+
   return (
-    <nav className="toolbar" aria-label="Game">
-      <button type="button" disabled={!props.canUndo} onClick={props.onUndo}>
-        Undo
-      </button>
-      <button type="button" onClick={props.onMenu}>
-        Menu
-      </button>
-      <button
-        type="button"
-        aria-label="Zoom out"
-        disabled={!props.canZoomOut}
-        onClick={props.onZoomOut}
-      >
-        −
-      </button>
-      <button
-        type="button"
-        aria-label="Zoom in"
-        disabled={!props.canZoomIn}
-        onClick={props.onZoomIn}
-      >
-        +
-      </button>
-      <button type="button" onClick={props.onCenter}>
-        Center
-      </button>
-      <button type="button" onClick={props.onRefresh}>
-        Refresh
-      </button>
-    </nav>
+    <div className="toolbar">
+      {TOOLS.map(([tool, name]) => (
+        <button
+          key={tool}
+          type="button"
+          aria-label={name}
+          title={name}
+          disabled={isDisabled(tool)}
+          onClick={() => onTool(tool)}
+        >
+          <ToolIcon tool={tool} />
+        </button>
+      ))}
+    </div>
   );
 }

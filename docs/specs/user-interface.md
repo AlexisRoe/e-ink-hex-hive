@@ -6,12 +6,13 @@ What the app shows and how it reacts. Reasons are in the ADRs on [repaint](../de
 
 | Region | Content |
 | --- | --- |
-| Black's panel (top) | Tray and status line; upside down when the players sit face to face |
-| Board | The hive, always fitted into view |
-| Buttons | Undo, Menu, −, +, Center, Refresh; to the right of the board, below it on phones |
-| White's panel (bottom) | Status line and tray |
+| Black's panel (top) | Tray, status line and tools; upside down when the players sit face to face |
+| Board | The hive, always fitted into view, on an optional pattern |
+| White's panel (bottom) | Status line, tools and tray |
 
 The panel of the player on turn has a black status line. Each tray place shows the insect, its name and the number of tiles left. Places that cannot be used now have a grey frame.
+
+Tools, as icons in both panels and usable by both players at any time: undo, zoom out, zoom in, center, refresh, menu. Unavailable ones are light grey.
 
 ## Taking a turn
 
@@ -49,11 +50,12 @@ Once a queen is placed, the line also shows how many spaces around her are fille
 
 ## Dialogs
 
-Menu (New game, History, Settings, Rules, resign), confirmation before abandoning a game, result, history with wins per colour, settings, rules. Face to face, a dialog faces the player on turn (the winner at the end of a game) and has a button that turns it to the other player.
+Menu (New game, History, Settings, Rules, resign), confirmation before abandoning a game, result, history with wins per colour, settings, rules. Face to face, the menu faces the player who opened it, the result faces the winner. Every dialog stays that way and has a button that turns it to the other player.
 
 | Setting | Values | Default |
 | --- | --- | --- |
 | Player names | up to 16 characters | White, Black |
 | Seating | face to face, side by side | face to face |
 | Theme | light, dark | light |
+| Board background | plain, honeycomb, dots, meadow, waves | plain |
 | Automatic refresh | off, every 5, 10 or 20 turns | off |

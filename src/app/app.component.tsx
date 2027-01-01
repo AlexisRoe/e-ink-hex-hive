@@ -16,16 +16,17 @@ import {
 } from "@/features/dialogs/simple-dialogs.component";
 import { panelView } from "@/features/panel/panel-view.utils";
 import { PlayerPanel } from "@/features/panel/player-panel.component";
-import { Toolbar } from "@/features/toolbar/toolbar.component";
+import type { Tool } from "@/features/toolbar/toolbar.component";
 import { usePwaAutoUpdate } from "@/hooks/pwa-update.hook";
 import { useScreenRefresh } from "@/hooks/screen-refresh.hook";
+import { useStableCallback } from "@/hooks/stable-callback.hook";
 import { useThemeEffect } from "@/hooks/theme.hook";
 import { useViewport } from "@/hooks/viewport.hook";
 import { useHistoryStore } from "@/stores/history.store";
 import { useSettingsStore } from "@/stores/settings.store";
 import { useGameController } from "./game-controller.hook";
 
-/** The game screen: Black's panel, the board with its toolbar, White's panel, plus dialogs. */
+/** The game screen: Black's panel, the board, White's panel, plus dialogs. */
 export function App() {
   usePwaAutoUpdate();
   const settings = useSettingsStore();
@@ -40,7 +41,19 @@ export function App() {
 
   useThemeEffect(settings.theme);
 
-  /** Status line and tray of `player`. */
+  const onTool = useStableCallback((tool: Tool, player: Player) => {
+    const actions: Record<Tool, () => void> = {
+      undo: controller.undo,
+      zoomOut: boardView.zoomOut,
+      zoomIn: boardView.zoomIn,
+      center: boardView.center,
+      refresh: screenRefresh.refresh,
+      menu: () => controller.openMenu(player),
+    };
+    actions[tool]();
+  });
+
+  /** Status line, tools and tray of `player`. */
   const panel = (player: Player) => (
     <PlayerPanel
       player={player}
@@ -59,6 +72,10 @@ export function App() {
       flip={settings.flip && player === BLACK}
       onPick={controller.onPick}
       onPass={controller.onPass}
+      onTool={onTool}
+      canUndo={controller.canUndo}
+      canZoomIn={boardView.canZoomIn}
+      canZoomOut={boardView.canZoomOut}
     />
   );
 
@@ -66,39 +83,27 @@ export function App() {
     <>
       <main className="app">
         {panel(BLACK)}
-        <div className="middle">
-          <div className="board-area">
-            <Board
-              areaRef={boardView.areaRef}
-              view={boardView.view}
-              position={position}
-              selected={controller.selection?.kind === "board" ? controller.selection.from : null}
-              targets={controller.targets}
-              flipBlack={settings.flip}
-              onView={boardView.setManualView}
-              onTap={controller.onTap}
-              onHold={controller.onHold}
-            />
-            {peek !== null && peekStack && (
-              <StackPeek
-                stack={peekStack}
-                atBottom={boardView.isInUpperHalf(peek)}
-                flip={settings.flip && position.turn === BLACK}
-                onClose={controller.closePeek}
-              />
-            )}
-          </div>
-          <Toolbar
-            canUndo={controller.canUndo}
-            canZoomIn={boardView.canZoomIn}
-            canZoomOut={boardView.canZoomOut}
-            onUndo={controller.undo}
-            onMenu={controller.openMenu}
-            onZoomIn={boardView.zoomIn}
-            onZoomOut={boardView.zoomOut}
-            onCenter={boardView.center}
-            onRefresh={screenRefresh.refresh}
+        <div className="board-area">
+          <Board
+            areaRef={boardView.areaRef}
+            view={boardView.view}
+            position={position}
+            selected={controller.selection?.kind === "board" ? controller.selection.from : null}
+            targets={controller.targets}
+            flipBlack={settings.flip}
+            background={settings.background}
+            onView={boardView.setManualView}
+            onTap={controller.onTap}
+            onHold={controller.onHold}
           />
+          {peek !== null && peekStack && (
+            <StackPeek
+              stack={peekStack}
+              atBottom={boardView.isInUpperHalf(peek)}
+              flip={settings.flip && position.turn === BLACK}
+              onClose={controller.closePeek}
+            />
+          )}
         </div>
         {panel(WHITE)}
       </main>

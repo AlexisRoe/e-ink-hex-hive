@@ -10,5 +10,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - Board with legal spaces, last-move marks, stack contents, zoom, pan and unlimited undo.
 - Trays and dialogs for face-to-face or side-by-side seating.
 - Menu with new game, history, settings, rules and resigning.
+- Undo, zoom, center, refresh and menu as icons in each player's panel.
+- Optional board backgrounds: honeycomb, dots, meadow and waves.
 - Light and dark theme; manual and automatic screen refresh for e-ink.
 - Offline use as an installable PWA with automatic updates.

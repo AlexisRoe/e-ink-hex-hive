@@ -1,5 +1,11 @@
 import { create } from "zustand";
-import { AUTO_REFRESH_TURNS, type AutoRefreshTurns, NAME_MAX_LENGTH } from "@/config/app.config";
+import {
+  AUTO_REFRESH_TURNS,
+  type AutoRefreshTurns,
+  BOARD_BACKGROUNDS,
+  type BoardBackground,
+  NAME_MAX_LENGTH,
+} from "@/config/app.config";
 import { BLACK, WHITE } from "@/engine/hive.constants";
 import { isObject, isPair, isStr } from "@/storage/guards.utils";
 import { readJson, writeJson } from "@/storage/local-storage.utils";
@@ -18,6 +24,8 @@ export interface SettingsData {
   theme: Theme;
   /** Turns between two automatic screen refreshes; 0 turns them off. */
   autoRefresh: AutoRefreshTurns;
+  /** Pattern behind the hive. */
+  background: BoardBackground;
 }
 
 /** Default name per player, used when a name is left empty. */
@@ -29,6 +37,7 @@ export const DEFAULT_SETTINGS: Readonly<SettingsData> = {
   flip: true,
   theme: "light",
   autoRefresh: 0,
+  background: "plain",
 };
 
 /**
@@ -48,6 +57,9 @@ export function sanitizeSettings(value: unknown): SettingsData {
     autoRefresh:
       AUTO_REFRESH_TURNS.find((turns) => turns === stored.autoRefresh) ??
       DEFAULT_SETTINGS.autoRefresh,
+    background:
+      BOARD_BACKGROUNDS.find((background) => background === stored.background) ??
+      DEFAULT_SETTINGS.background,
   };
 }
 

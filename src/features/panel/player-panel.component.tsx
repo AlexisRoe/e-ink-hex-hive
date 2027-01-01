@@ -3,10 +3,11 @@ import { TILE_NAMES, WHITE } from "@/engine/hive.constants";
 import type { Player, TileType } from "@/engine/hive.types";
 import { EmptyTile } from "@/features/tiles/empty-tile.component";
 import { TileIcon } from "@/features/tiles/tile.component";
+import { type Tool, Toolbar, type ToolState } from "@/features/toolbar/toolbar.component";
 import { type PanelView, samePanelView, type TrayItem } from "./panel-view.utils";
 
 /** Props of {@link PlayerPanel}. */
-interface PlayerPanelProps {
+interface PlayerPanelProps extends ToolState {
   /** Owner of the panel. */
   player: Player;
   /** Player name. */
@@ -19,6 +20,8 @@ interface PlayerPanelProps {
   onPick: (type: TileType) => void;
   /** The player passes. */
   onPass: () => void;
+  /** The player tapped a tool. */
+  onTool: (tool: Tool, player: Player) => void;
 }
 
 /** One tile type in the tray with the number of tiles left. */
@@ -48,29 +51,48 @@ function TrayButton({
 }
 
 /**
- * Status line and tray of one player. Re-renders only when its own content
+ * Status line, tools and tray of one player. Re-renders only when its own content
  * changes, so the other player's panel is never touched.
  */
 export const PlayerPanel = memo(
-  function PlayerPanel({ player, name, view, flip, onPick, onPass }: PlayerPanelProps) {
+  function PlayerPanel({
+    player,
+    name,
+    view,
+    flip,
+    onPick,
+    onPass,
+    onTool,
+    canUndo,
+    canZoomIn,
+    canZoomOut,
+  }: PlayerPanelProps) {
     const className = ["panel", view.isActive && "on", flip && "flip", player !== WHITE && "top"]
       .filter(Boolean)
       .join(" ");
 
     return (
       <section className={className} aria-label={player === WHITE ? "White" : "Black"}>
-        <div className="status">
-          <b>{name}</b>
-          <span className="msg" aria-live="polite">
-            {view.message}
-          </span>
-          {view.canPass ? (
-            <button type="button" onClick={onPass}>
-              Pass
-            </button>
-          ) : (
-            <span>{view.queen}</span>
-          )}
+        <div className="head">
+          <div className="status">
+            <b>{name}</b>
+            <span className="msg" aria-live="polite">
+              {view.message}
+            </span>
+            {view.canPass ? (
+              <button type="button" onClick={onPass}>
+                Pass
+              </button>
+            ) : (
+              <span>{view.queen}</span>
+            )}
+          </div>
+          <Toolbar
+            canUndo={canUndo}
+            canZoomIn={canZoomIn}
+            canZoomOut={canZoomOut}
+            onTool={(tool) => onTool(tool, player)}
+          />
         </div>
         <div className="tray">
           {view.tray.map((item) => (
@@ -85,5 +107,9 @@ export const PlayerPanel = memo(
     prev.flip === next.flip &&
     prev.onPick === next.onPick &&
     prev.onPass === next.onPass &&
+    prev.onTool === next.onTool &&
+    prev.canUndo === next.canUndo &&
+    prev.canZoomIn === next.canZoomIn &&
+    prev.canZoomOut === next.canZoomOut &&
     samePanelView(prev.view, next.view),
 );

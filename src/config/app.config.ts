@@ -13,6 +13,12 @@ export const AUTO_REFRESH_TURNS = [0, 5, 10, 20] as const;
 /** One of {@link AUTO_REFRESH_TURNS}. */
 export type AutoRefreshTurns = (typeof AUTO_REFRESH_TURNS)[number];
 
+/** Patterns for the board behind the hive. */
+export const BOARD_BACKGROUNDS = ["plain", "honeycomb", "dots", "meadow", "waves"] as const;
+
+/** One of {@link BOARD_BACKGROUNDS}. */
+export type BoardBackground = (typeof BOARD_BACKGROUNDS)[number];
+
 /** How long the screen stays black, then white, during a refresh, in milliseconds. */
 export const REFRESH_FRAME_MS = 250;
 

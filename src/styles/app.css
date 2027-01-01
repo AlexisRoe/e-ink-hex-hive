@@ -10,6 +10,7 @@
   --soft: #ccc;
   --mark: #888;
   --tile-black-rim: #000;
+  --pattern: #ddd;
   --veil: rgba(255, 255, 255, 0.7);
   color-scheme: light;
 }
@@ -20,6 +21,7 @@
   --soft: #484848;
   --mark: #888;
   --tile-black-rim: #b0b0b0;
+  --pattern: #303030;
   --veil: rgba(0, 0, 0, 0.6);
   color-scheme: dark;
 }
@@ -105,10 +107,11 @@ button.sm {
   transform: rotate(180deg);
 }
 .status {
+  flex: 1;
   display: flex;
   align-items: center;
   gap: 10px;
-  height: 40px;
+  height: 44px;
   padding: 0 12px;
   border: 2px solid var(--soft);
   font-size: 16px;
@@ -134,23 +137,23 @@ button.sm {
   border: 0;
   border-radius: 0;
 }
+.head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
 .toolbar {
   flex: none;
-  width: 88px;
-  padding: 4px;
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 4px;
-  border-left: 2px solid var(--soft);
 }
 .toolbar button {
-  flex: 0 1 52px;
-  min-height: 30px;
-  padding: 2px;
-  border-radius: 0;
-  font-size: 15px;
-  font-weight: 400;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
 }
 .tray {
   display: grid;
@@ -174,8 +177,7 @@ button.sm {
   background: var(--paper);
   color: var(--ink);
 }
-.tray button:disabled,
-.toolbar button:disabled {
+.tray button:disabled {
   border: 2px solid var(--soft);
   color: var(--mid);
   opacity: 1;
@@ -184,6 +186,14 @@ button.sm {
   outline: 3px solid var(--ink);
   outline-offset: -8px;
   border-width: 4px;
+}
+.toolbar button:active {
+  background: var(--soft);
+  color: var(--ink);
+}
+.toolbar button:disabled {
+  color: var(--soft);
+  opacity: 1;
 }
 .tile-icon {
   display: block;
@@ -207,15 +217,11 @@ button.sm {
   border-color: var(--soft);
   color: var(--mid);
 }
-.middle {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  border: solid var(--ink);
-  border-width: 3px 0;
-}
 .board-area {
   flex: 1;
+  min-height: 0;
+  border: solid var(--ink);
+  border-width: 3px 0;
   position: relative;
   contain: strict;
 }
@@ -281,57 +287,61 @@ button.sm {
 .refresh.white {
   background: #fff;
 }
-/* Phones: buttons below the board, no tile names. */
+/* Phones: tools in their own row, no tile names. */
 @media (max-width: 600px) {
   .panel {
     padding: 6px 10px;
   }
-  .middle {
-    flex-direction: column;
+  .head {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .status {
+    flex: 1 0 100%;
   }
   .toolbar {
-    width: auto;
-    flex-direction: row;
-    border-left: 0;
+    flex: 1;
   }
   .toolbar button {
-    flex: 1 1 auto;
-    min-height: 44px;
-    font-size: 14px;
+    flex: 1;
+    min-height: 40px;
   }
   .tray-name {
     display: none;
   }
   .tray button {
-    height: 72px;
+    height: 68px;
   }
 }
 /* Low landscape screens: one slim row per player. */
-@media (max-height: 620px) {
+@media (max-height: 620px) and (min-width: 601px) {
   .panel {
     max-width: none;
     flex-direction: row;
+    align-items: center;
     padding: 4px;
   }
+  .head {
+    flex: 3;
+  }
   .status {
-    flex: 1;
-    height: auto;
+    height: 52px;
+  }
+  .toolbar button {
+    width: 38px;
   }
   .tray {
-    flex: 1;
+    flex: 2;
     gap: 4px;
   }
   .tray-name {
     display: none;
   }
   .tray button {
-    height: 56px;
+    height: 52px;
   }
   .tray .tile-icon {
-    height: 44px;
-  }
-  .toolbar button {
-    font-size: 14px;
+    height: 42px;
   }
 }
 .dlg {

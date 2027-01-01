@@ -41,8 +41,8 @@ export interface GameController extends Interaction {
   dialogPlayer: Player;
   /** Opens a dialog. */
   openDialog: (kind: DialogKind) => void;
-  /** Opens the menu for the player on turn. */
-  openMenu: () => void;
+  /** Opens the menu for `player`, who tapped its button. */
+  openMenu: (player: Player) => void;
   /** Turns the open dialog, and the dialogs opened from it, to the other player. */
   turnDialog: () => void;
   /** Closes the open dialog. */
@@ -140,8 +140,8 @@ export function useGameController(): GameController {
     dialog,
     dialogPlayer,
     openDialog: setDialog,
-    openMenu: () => {
-      setDialogPlayer(position.turn);
+    openMenu: (player) => {
+      setDialogPlayer(player);
       setDialog("menu");
     },
     turnDialog: () => setDialogPlayer(opponent),

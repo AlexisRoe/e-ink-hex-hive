@@ -1,9 +1,11 @@
 import type { RefObject } from "react";
+import type { BoardBackground } from "@/config/app.config";
 import type { Position, Space } from "@/engine/hive.types";
 import { topTile } from "@/engine/position.utils";
 import { hexagonPoints } from "@/features/tiles/hexagon.utils";
 import { RING_RADIUS, TARGET_RADIUS } from "@/features/tiles/tile.constants";
 import { INK, MARK, TILE_BLACK, TILE_WHITE } from "@/styles/theme.constants";
+import { BoardBackdrop, Clearing } from "./board-background.component";
 import { useBoardGestures } from "./board-gestures.hook";
 import { atSpace, BoardTiles, StackBadges } from "./board-tiles.component";
 import type { View } from "./board-view.utils";
@@ -22,6 +24,8 @@ interface BoardProps {
   targets: readonly Space[];
   /** Draw Black's tiles upside down. */
   flipBlack: boolean;
+  /** Pattern behind the hive. */
+  background: BoardBackground;
   /** Called with the new view while panning or zooming. */
   onView: (view: View) => void;
   /** A space was tapped. */
@@ -56,6 +60,7 @@ export function Board({
   selected,
   targets,
   flipBlack,
+  background,
   onView,
   onTap,
   onHold,
@@ -65,7 +70,9 @@ export function Board({
 
   return (
     <svg ref={areaRef} className="board" role="img" aria-label="Hive board" {...handlers}>
-      <g transform={`translate(${view.x} ${view.y}) scale(${view.scale})`}>
+      <BoardBackdrop background={background} view={view} />
+      <g data-testid="view" transform={`translate(${view.x} ${view.y}) scale(${view.scale})`}>
+        {background !== "plain" && <Clearing board={position.board} />}
         <BoardTiles position={position} selected={selected} flipBlack={flipBlack} />
         {origin && !position.board[origin] && (
           <circle data-testid="last-origin" transform={atSpace(origin)} r={17} fill={MARK} />
