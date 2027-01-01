@@ -1,0 +1,14 @@
+# Changelog
+
+All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/).
+
+## [1.0.0] - 2027-01-01
+
+### Added
+
+- Hive base game for two players on one device, with a rules engine ported from the prototype.
+- Board with legal spaces, last-move marks, stack contents, zoom, pan and unlimited undo.
+- Trays and dialogs for face-to-face or side-by-side seating.
+- Menu with new game, history, settings, rules and resigning.
+- Light and dark theme; manual and automatic screen refresh for e-ink.
+- Offline use as an installable PWA with automatic updates.

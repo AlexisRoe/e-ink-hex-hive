@@ -6,6 +6,7 @@ import {
   MIN_SCALE,
   type Size,
   showsHive,
+  spaceCenter,
   type View,
   ZOOM_STEP,
   zoomAt,
@@ -37,6 +38,8 @@ export interface BoardView {
   zoomOut: () => void;
   /** Shows the whole hive and follows it again. */
   center: () => void;
+  /** True when a space is drawn in the upper half of the board area. */
+  isInUpperHalf: (space: Space) => boolean;
   /** Sets a view chosen by panning or zooming by hand. */
   setManualView: (view: View) => void;
 }
@@ -92,6 +95,8 @@ export function useBoardView(
     zoomIn: () => zoomBy(ZOOM_STEP),
     zoomOut: () => zoomBy(1 / ZOOM_STEP),
     center,
+    isInUpperHalf: (space) =>
+      spaceCenter(space).y * view.scale + view.y < measure(areaRef.current).height / 2,
     setManualView,
   };
 }

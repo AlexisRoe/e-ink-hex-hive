@@ -118,7 +118,6 @@ export function useBoardGestures({
     onPointerDown: (event) => {
       const { current } = gesture;
       const point = pointOf(event);
-      event.currentTarget.setPointerCapture?.(event.pointerId);
       clearTimeout(holdTimer.current);
       current.pointers.set(event.pointerId, point);
       current.isTap = current.pointers.size === 1;
@@ -130,6 +129,9 @@ export function useBoardGestures({
           onHold(spaceAt(toBoard(view, point)));
         }, HOLD_MS);
       }
+
+      // Last, because the browser throws if the pointer is already gone.
+      event.currentTarget.setPointerCapture(event.pointerId);
     },
 
     onPointerMove: (event) => {

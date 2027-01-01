@@ -7,7 +7,7 @@ import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 
 const isTest = process.env.VITEST === "true";
-const APP_TITLE = "E-ink Hex Hive";
+const APP_TITLE = "Hive";
 
 function gitCommit(): string {
   const ciSha = process.env.WORKERS_CI_COMMIT_SHA ?? process.env.GITHUB_SHA;
@@ -45,7 +45,7 @@ export default defineConfig({
       includeAssets: ["favicon.ico", "icons/*.png"],
       manifest: {
         name: APP_TITLE,
-        short_name: "Hex Hive",
+        short_name: "Hive",
         description: "Hive for two players on one e-ink tablet. Works offline.",
         start_url: "/",
         scope: "/",

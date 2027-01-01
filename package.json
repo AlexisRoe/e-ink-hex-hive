@@ -34,7 +34,8 @@
     "security": "npm audit --audit-level=high && npm audit signatures",
     "outdated": "npm outdated | grep -vE \"typescript|@types/node\" || true",
     "check": "npm run lint && npm run typecheck && npm run coverage && npm run build",
-    "screenshots": "node scripts/screenshots.mjs"
+    "screenshots": "node scripts/screenshots.mjs",
+    "verify:offline": "node scripts/verify-offline.mjs"
   },
   "private": true,
   "engines": {

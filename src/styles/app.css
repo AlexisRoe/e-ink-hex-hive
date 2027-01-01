@@ -134,6 +134,24 @@ button.sm {
   border: 0;
   border-radius: 0;
 }
+.toolbar {
+  flex: none;
+  width: 88px;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  border-left: 2px solid var(--soft);
+}
+.toolbar button {
+  flex: 0 1 52px;
+  min-height: 30px;
+  padding: 2px;
+  border-radius: 0;
+  font-size: 15px;
+  font-weight: 400;
+}
 .tray {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
@@ -156,7 +174,8 @@ button.sm {
   background: var(--paper);
   color: var(--ink);
 }
-.tray button:disabled {
+.tray button:disabled,
+.toolbar button:disabled {
   border: 2px solid var(--soft);
   color: var(--mid);
   opacity: 1;
@@ -212,30 +231,7 @@ button.sm {
   font-size: 42px;
   font-weight: 700;
 }
-.toolbar {
-  flex: none;
-  width: 88px;
-  padding: 4px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 4px;
-  border-left: 2px solid var(--soft);
-}
-.toolbar button {
-  flex: 0 1 52px;
-  min-height: 30px;
-  padding: 2px;
-  border-radius: 0;
-  font-size: 15px;
-  font-weight: 400;
-}
-.toolbar button:disabled {
-  border: 2px solid var(--soft);
-  color: var(--mid);
-  opacity: 1;
-}
-/* Contents of a stack: top left, mirrored to the bottom right for Black. */
+/* Contents of a stack: in the half without the stack, on the left of the player on turn. */
 .peek {
   position: absolute;
   top: 8px;
@@ -246,11 +242,13 @@ button.sm {
   border: 3px solid var(--ink);
   background: var(--paper);
 }
-.peek.flip {
+.peek.bottom {
   top: auto;
+  bottom: 8px;
+}
+.peek.flip {
   left: auto;
   right: 8px;
-  bottom: 8px;
   transform: rotate(180deg);
 }
 .peek h2 {

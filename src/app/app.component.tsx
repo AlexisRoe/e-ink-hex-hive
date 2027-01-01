@@ -35,7 +35,8 @@ export function App() {
   const occupied = useMemo(() => Object.keys(position.board), [position.board]);
   const boardView = useBoardView(occupied, game.id, useViewport());
   const screenRefresh = useScreenRefresh(position.turnsTaken, settings.autoRefresh);
-  const peekStack = controller.peek === null ? undefined : position.board[controller.peek];
+  const { peek } = controller;
+  const peekStack = peek === null ? undefined : position.board[peek];
 
   useThemeEffect(settings.theme);
 
@@ -78,9 +79,10 @@ export function App() {
               onTap={controller.onTap}
               onHold={controller.onHold}
             />
-            {peekStack && (
+            {peek !== null && peekStack && (
               <StackPeek
                 stack={peekStack}
+                atBottom={boardView.isInUpperHalf(peek)}
                 flip={settings.flip && position.turn === BLACK}
                 onClose={controller.closePeek}
               />

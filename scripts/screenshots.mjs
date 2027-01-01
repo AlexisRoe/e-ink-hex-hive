@@ -1,118 +1,71 @@
 // Takes the README screenshots from a running `npm run preview` with headless Chrome.
-// No dependencies: talks to Chrome over the DevTools protocol (Node's built-in WebSocket).
 // Usage: node scripts/screenshots.mjs [baseUrl] [outDir] [scenesFile]
-import { spawn } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { sleep, startChrome, waitFor } from "./chrome.mjs";
 
 const BASE = process.argv[2] ?? "http://localhost:4173/";
 const OUT = resolve(process.argv[3] ?? "screenshots");
 const SCENES = resolve(process.argv[4] ?? "scripts/screenshot-scenes.json");
-const CHROME =
-  process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
-const PORT = 9333;
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-
-const chrome = spawn(
-  CHROME,
-  [
-    "--headless=new",
-    `--remote-debugging-port=${PORT}`,
-    `--user-data-dir=${mkdtempSync(join(tmpdir(), "hive-shots-"))}`,
-    "--no-first-run",
-    "--hide-scrollbars",
-    "about:blank",
-  ],
-  { stdio: "ignore" },
+/** Move lists shared with the tests, for scenes with a `game`. */
+const GAMES = JSON.parse(
+  readFileSync(join(import.meta.dirname, "../src/test/sample-games.json"), "utf8"),
 );
 
-process.on("exit", () => chrome.kill());
+/** Local storage of a scene. */
+const storageOf = ({ storage = {}, game }) =>
+  game
+    ? {
+        ...storage,
+        hive_game_v1: {
+          id: 1,
+          names: ["White", "Black"],
+          moves: GAMES[game],
+          resigned: null,
+          recorded: false,
+        },
+      }
+    : storage;
 
-async function targetWs() {
-  for (let i = 0; i < 50; i++) {
-    try {
-      const list = await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json();
-      const page = list.find((t) => t.type === "page");
-      if (page) return page.webSocketDebuggerUrl;
-    } catch {}
-    await sleep(200);
-  }
-  throw new Error("Chrome did not start");
-}
+/** Time for the page to settle after a step. */
+const STEP_MS = 60;
 
-const ws = new WebSocket(await targetWs());
-await new Promise((r) => ws.addEventListener("open", r, { once: true }));
-let id = 0;
-const pending = new Map();
-const logs = [];
-ws.addEventListener("message", (ev) => {
-  const msg = JSON.parse(ev.data);
-  if (msg.id && pending.has(msg.id)) {
-    pending.get(msg.id)(msg);
-    pending.delete(msg.id);
-  } else if (msg.method === "Runtime.consoleAPICalled" || msg.method === "Log.entryAdded") {
-    logs.push(JSON.stringify(msg.params).slice(0, 300));
-  }
-});
-const send = (method, params = {}) =>
-  new Promise((res, rej) => {
-    const n = ++id;
-    pending.set(n, (m) =>
-      m.error ? rej(new Error(`${method}: ${m.error.message}`)) : res(m.result),
-    );
-    ws.send(JSON.stringify({ id: n, method, params }));
-  });
-const evaluate = async (expression) => {
-  const r = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
-  if (r.exceptionDetails) throw new Error(`${expression}: ${r.exceptionDetails.text}`);
-  return r.result.value;
-};
+const page = await startChrome(9333);
+const isReady = () => page.evaluate(`Boolean(document.querySelector("svg.board"))`);
 
-await send("Page.enable");
-await send("Runtime.enable");
-await send("Log.enable");
+// Scenes replace the storage, so the service worker of an earlier build must not interfere.
+await page.send("Network.setBypassServiceWorker", { bypass: true });
 
-const scenes = JSON.parse(readFileSync(SCENES, "utf8"));
-for (const scene of scenes) {
-  await send("Emulation.setDeviceMetricsOverride", {
+for (const scene of JSON.parse(readFileSync(SCENES, "utf8"))) {
+  await page.send("Emulation.setDeviceMetricsOverride", {
     width: scene.width,
     height: scene.height,
     deviceScaleFactor: scene.scale ?? 1,
     mobile: false,
   });
-  await send("Page.navigate", { url: BASE });
-  await sleep(600);
-  await evaluate(
-    `localStorage.clear(); ${Object.entries(scene.storage ?? {})
-      .map(
-        ([k, v]) =>
-          `localStorage.setItem(${JSON.stringify(k)}, ${JSON.stringify(JSON.stringify(v))});`,
-      )
-      .join("")} true`,
+  await page.send("Page.navigate", { url: BASE });
+  await waitFor("the app", isReady);
+  await page.evaluate(
+    `localStorage.clear(); for (const [key, value] of Object.entries(${JSON.stringify(storageOf(scene))})) localStorage.setItem(key, JSON.stringify(value)); document.querySelector("svg.board").remove(); true`,
   );
-  await send("Page.reload", { ignoreCache: true });
-  await sleep(900);
+  await page.send("Page.reload", { ignoreCache: true });
+  await waitFor("the app", isReady);
+  await page.evaluate("document.fonts.ready.then(() => true)");
+
   for (const step of scene.steps ?? []) {
-    if (step.click) {
-      await evaluate(
-        `(() => { const el = [...document.querySelectorAll(${JSON.stringify(step.within ?? "button")})].find(e => e.textContent.trim() === ${JSON.stringify(step.click)} || e.getAttribute("aria-label") === ${JSON.stringify(step.click)}); if (!el) throw new Error("not found: ${step.click}"); el.click(); return true; })()`,
-      );
-    }
-    if (step.tap) {
-      // Taps the centre of a space, which must hold a tile or a target.
-      await evaluate(
-        `(() => { const at = ${JSON.stringify(step.tap)}; const el = document.querySelector('[data-target="' + at + '"]') ?? document.querySelector('[data-space="' + at + '"] polygon'); if (!el) throw new Error("no space " + at); const r = el.getBoundingClientRect(); const init = { bubbles: true, pointerId: 1, pointerType: "touch", clientX: r.x + r.width / 2, clientY: r.y + r.height / 2 }; const svg = document.querySelector("svg.board"); svg.setPointerCapture = () => {}; svg.dispatchEvent(new PointerEvent("pointerdown", init)); svg.dispatchEvent(new PointerEvent("pointerup", init)); return true; })()`,
-      );
-    }
-    if (step.eval) await evaluate(step.eval);
-    await sleep(step.wait ?? 300);
+    if (step.click) await page.click(step.click, step.within);
+
+    if (step.tap) await page.tap(step.tap);
+
+    await sleep(STEP_MS);
   }
-  const shot = await send("Page.captureScreenshot", { format: "png" });
+
+  const shot = await page.send("Page.captureScreenshot", { format: "png" });
   writeFileSync(join(OUT, `${scene.name}.png`), Buffer.from(shot.data, "base64"));
   console.log(`saved ${scene.name}.png`);
 }
-if (logs.length) console.log(`console:\n${logs.join("\n")}`);
-ws.close();
-chrome.kill();
+
+if (page.logs.length) console.log(`console:\n${page.logs.join("\n")}`);
+
+page.close();

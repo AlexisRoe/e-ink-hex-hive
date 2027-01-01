@@ -5,7 +5,7 @@ import { hexagonPoints } from "@/features/tiles/hexagon.utils";
 import { RING_RADIUS, TARGET_RADIUS } from "@/features/tiles/tile.constants";
 import { INK, MARK, TILE_BLACK, TILE_WHITE } from "@/styles/theme.constants";
 import { useBoardGestures } from "./board-gestures.hook";
-import { atSpace, BoardTiles } from "./board-tiles.component";
+import { atSpace, BoardTiles, StackBadges } from "./board-tiles.component";
 import type { View } from "./board-view.utils";
 
 /** Props of {@link Board}. */
@@ -73,6 +73,7 @@ export function Board({
         {targets.map((space) => (
           <Target key={space} position={position} space={space} />
         ))}
+        <StackBadges board={position.board} />
       </g>
     </svg>
   );

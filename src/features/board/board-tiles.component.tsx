@@ -30,19 +30,11 @@ interface BoardTileProps {
   flip: boolean;
 }
 
-/** Top tile of one space with the height of its stack. Repaints only when it changes. */
+/** Top tile of one space. Repaints only when it changes. */
 const BoardTile = memo(function BoardTile({ space, height, ...face }: BoardTileProps) {
   return (
     <g transform={atSpace(space)} data-space={space}>
       <TileFace {...face} height={height} />
-      {height > 1 && (
-        <g transform="translate(54 -58)">
-          <rect x={-28} y={-28} width={56} height={56} fill={PAPER} stroke={INK} strokeWidth={6} />
-          <text className="badge" textAnchor="middle" dominantBaseline="central" fill={INK}>
-            {height}
-          </text>
-        </g>
-      )}
     </g>
   );
 });
@@ -57,7 +49,7 @@ interface BoardTilesProps {
   flipBlack: boolean;
 }
 
-/** Every stack on the board. Upper rows come last, so their badges stay visible. */
+/** The visible tile of every space. */
 export function BoardTiles({ position, selected, flipBlack }: BoardTilesProps) {
   return Object.entries(position.board).map(([space, stack]) => {
     const top = stack.at(-1);
@@ -77,4 +69,20 @@ export function BoardTiles({ position, selected, flipBlack }: BoardTilesProps) {
       />
     );
   });
+}
+
+/** Number of tiles on each stack, drawn above all tiles so no neighbour covers it. */
+export function StackBadges({ board }: { board: Position["board"] }) {
+  return Object.entries(board)
+    .filter(([, stack]) => stack.length > 1)
+    .map(([space, stack]) => (
+      <g key={space} transform={atSpace(space)}>
+        <g transform="translate(54 -58)">
+          <rect x={-28} y={-28} width={56} height={56} fill={PAPER} stroke={INK} strokeWidth={6} />
+          <text className="badge" textAnchor="middle" dominantBaseline="central" fill={INK}>
+            {stack.length}
+          </text>
+        </g>
+      </g>
+    ));
 }
