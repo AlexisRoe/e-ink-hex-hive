@@ -67,6 +67,8 @@ interface GameActions {
   resign: (player: Player) => void;
   /** Starts a new game; an unfinished game is recorded as not finished. */
   startNew: () => void;
+  /** Goes on with an imported game; an unfinished other game is recorded as not finished. */
+  replaceGame: (data: GameData) => void;
   /** Uses new player names in the running game. */
   renamePlayers: (names: [string, string]) => void;
   /** Reloads the game from localStorage (used on start). */
@@ -146,6 +148,8 @@ function record(data: GameData): Game {
     how: outcome === null ? "unfinished" : finishHow(game),
     outcome,
     turns: game.moves.length,
+    moves: game.moves,
+    expansions: game.expansions,
   });
 
   return { ...game, recorded: true };
@@ -162,23 +166,37 @@ function newGameData(): GameData {
   };
 }
 
-/** Loads the saved game, or creates a new one when none is valid. */
-function loadGameData(): GameData {
-  const stored = readJson<StoredGame | null>(GAME_STORAGE_KEY, isStoredGame, null);
-
-  if (!stored) return newGameData();
+/**
+ * Checks a game from outside the app and plays it through the rules, up to the first illegal
+ * move. Copies only known fields; null when it is not a game at all.
+ */
+export function sanitizeGame(stored: unknown): GameData | null {
+  if (!isStoredGame(stored) || stored === null) return null;
 
   const expansions = sanitizeExpansions(stored.expansions);
   const { position, moves } = replayMoves(stored.moves, expansions);
-  const { clock: storedClock, ...rest } = stored;
-  const clock = sanitizeClock(storedClock);
-  const game: Game = { ...rest, expansions, moves, ...(clock && { clock }) };
+  const { id, names, resigned } = stored;
+  const clock = sanitizeClock(stored.clock);
+  const game: Game = {
+    id,
+    names: [names[WHITE], names[BLACK]],
+    expansions,
+    moves,
+    resigned,
+    recorded: false,
+    ...(clock && { clock }),
+  };
 
   // A shortened move list is a running game again, so its result can be recorded.
   return {
     game: { ...game, recorded: stored.recorded && gameOutcome({ game, position }) !== null },
     position,
   };
+}
+
+/** Loads the saved game, or creates a new one when none is valid. */
+function loadGameData(): GameData {
+  return sanitizeGame(readJson(GAME_STORAGE_KEY, isStoredGame, null)) ?? newGameData();
 }
 
 /** The running game, persisted locally after every change. */
@@ -276,6 +294,14 @@ export const useGameStore = create<GameState>()((set, get) => {
       if (data.game.moves.length > 0) record(data);
 
       save(newGameData());
+    },
+
+    replaceGame: (next) => {
+      const data = settle();
+
+      if (data.game.moves.length > 0 && data.game.id !== next.game.id) record(data);
+
+      save(next);
     },
 
     renamePlayers: (names) => {

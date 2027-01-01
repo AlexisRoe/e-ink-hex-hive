@@ -10,6 +10,8 @@ import {
   selectionTargets,
 } from "@/features/board/board-tap.utils";
 import type { DialogKind } from "@/features/dialogs/dialog.types";
+import { applyBackup, type ImportChoice } from "@/features/transfer/apply-backup.utils";
+import type { Backup } from "@/features/transfer/backup.utils";
 import { useStableCallback } from "@/hooks/stable-callback.hook";
 import { type Game, gameOutcome, useGameStore } from "@/stores/game.store";
 import { useHistoryStore } from "@/stores/history.store";
@@ -77,6 +79,8 @@ export interface GameController extends Interaction {
   saveSettings: (data: SettingsData) => void;
   /** Clears the game history. */
   clearHistory: () => void;
+  /** Takes over the chosen parts of an export; false, with nothing changed, without room. */
+  importBackup: (backup: Backup, choice: ImportChoice) => boolean;
 }
 
 /** Game screen logic: reads the game store, tracks the selection and the open dialog. */
@@ -192,6 +196,11 @@ export function useGameController(): GameController {
     clearHistory: () => {
       useHistoryStore.getState().clear();
       setDialog(null);
+    },
+    importBackup: (backup, choice) => {
+      setInteraction(IDLE);
+
+      return applyBackup(backup, choice);
     },
   };
 }

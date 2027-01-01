@@ -16,11 +16,16 @@ export function readJson<T>(key: string, isValid: (value: unknown) => value is T
   }
 }
 
-/** Writes JSON to localStorage; ignores quota and privacy-mode errors. */
-export function writeJson(key: string, value: unknown): void {
+/**
+ * Writes JSON to localStorage. Returns false when the storage is full or unavailable:
+ * the old value stays and the app keeps working for this session.
+ */
+export function writeJson(key: string, value: unknown): boolean {
   try {
     localStorage.setItem(key, JSON.stringify(value));
+
+    return true;
   } catch {
-    // Storage unavailable: the app keeps working for this session.
+    return false;
   }
 }

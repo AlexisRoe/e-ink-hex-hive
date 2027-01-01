@@ -8,6 +8,7 @@ Please report vulnerabilities privately via GitHub Security Advisories on this r
 
 - All data stays on the device. The app only loads its own static files and checks for a new version of itself.
 - Stored data is treated as untrusted: its shape is validated and games are replayed through the rules engine ([ADR 0005](docs/decisions/0005-store-the-move-list.md)).
+- An imported file is untrusted input too. Its size is limited before reading, it passes the same checks as stored data, unknown fields are dropped, and nothing changes before the player confirms ([ADR 0019](docs/decisions/0019-replay-export-import.md)).
 - A strict Content-Security-Policy (`public/_headers`) blocks other origins, inline scripts and `eval`, and requires Trusted Types. The only policy accepts just the service worker URL ([ADR 0003](docs/decisions/0003-offline-first-automatic-updates.md)).
 - The font is self-hosted; there are no CDNs or analytics ([ADR 0004](docs/decisions/0004-self-hosted-font.md)).
 - Dependencies are pinned, installed without lifecycle scripts and audited ([ADR 0002](docs/decisions/0002-supply-chain-hardening.md)).

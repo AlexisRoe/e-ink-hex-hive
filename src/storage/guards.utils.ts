@@ -1,4 +1,4 @@
-import { BLACK, TILE_TYPES, WHITE } from "@/engine/hive.constants";
+import { BLACK, EXPANSION_TYPES, TILE_TYPES, WHITE } from "@/engine/hive.constants";
 import type { Expansions, Move, Outcome, Player, Space, TileType } from "@/engine/hive.types";
 import { STORED_NAME_MAX_LENGTH, STORED_TURNS_MAX } from "./storage.constants";
 
@@ -38,6 +38,11 @@ export function sanitizeExpansions(value: unknown): Expansions {
   const { M, L, P } = isObject(value) ? value : {};
 
   return { M: M === true, L: L === true, P: P === true };
+}
+
+/** True when every expansion tile is clearly on or off. */
+export function isExpansions(value: unknown): value is Expansions {
+  return isObject(value) && EXPANSION_TYPES.every((type) => typeof value[type] === "boolean");
 }
 
 /** True for a player name of a sane length. */

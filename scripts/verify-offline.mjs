@@ -1,9 +1,9 @@
 // Proves that the production build works without a network and updates itself: serves
 // dist/ with the production headers, installs the app in headless Chrome, stops the
-// server, reloads and plays on. Then it puts a newer build online and waits until the
+// server, reloads and plays on, exports the game and imports it again. Then it puts a newer build online and waits until the
 // app has switched to it by itself, with the running game. Usage: npm run build && npm run verify:offline
 import { execFileSync } from "node:child_process";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { sleep, startChrome, waitFor } from "./chrome.mjs";
@@ -69,6 +69,63 @@ await sleep(100);
 await page.tap("1,-1");
 await sleep(100);
 check("the game goes on offline", await countTiles(), 2);
+
+const downloads = mkdtempSync(join(tmpdir(), "hive-export-"));
+await page.send("Browser.setDownloadBehavior", { behavior: "allow", downloadPath: downloads });
+await page.click("Menu", WHITE_TRAY);
+await sleep(100);
+await page.click("Export / import");
+await sleep(100);
+await page.click("Export");
+
+// Chrome gives a download its final name when it is complete.
+const exported = await waitFor("the export", async () =>
+  readdirSync(downloads).find((name) => name.endsWith(".json")),
+);
+check("the export is named after the day", /^hive-\d{4}-\d\d-\d\d\.json$/.test(exported), true);
+
+/** Puts a file into the file picker of the import. */
+async function pickFile(path) {
+  const { result } = await page.send("Runtime.evaluate", {
+    expression: `document.querySelector('input[type="file"]')`,
+  });
+  await page.send("DOM.setFileInputFiles", { files: [path], objectId: result.objectId });
+}
+
+const broken = join(downloads, "broken.json");
+writeFileSync(broken, `{"format":"hive-export","version":1,"game":{"moves":"<b>"}}`);
+await pickFile(broken);
+await waitFor("the refusal", () =>
+  page.evaluate(`document.querySelector('[role="alert"]')?.textContent.includes("nothing")`),
+);
+check("a broken file changes nothing", await countTiles(), 2);
+
+await page.click("Close", '[role="dialog"] button');
+await sleep(100);
+await page.click("Menu", WHITE_TRAY);
+await sleep(100);
+await page.click("New game");
+await sleep(100);
+await page.click("Start new game");
+await sleep(100);
+check("a new game is empty", await countTiles(), 0);
+await page.click("Menu", WHITE_TRAY);
+await sleep(100);
+await page.click("Export / import");
+await sleep(100);
+await pickFile(join(downloads, exported));
+await waitFor("the confirmation", () =>
+  page.evaluate(`document.querySelector('[role="dialog"]').textContent.includes("Running game")`),
+);
+await page.click("Import");
+await sleep(100);
+check("the exported game is back after the import", await countTiles(), 2);
+await page.click("Close", '[role="dialog"] button');
+check(
+  "nothing was blocked by the security headers",
+  page.logs.filter((log) => /Content.Security|Trusted/i.test(log)).length,
+  0,
+);
 
 /** Script the page runs; its name contains a hash of the build. */
 const runningScript = () =>

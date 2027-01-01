@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { BLACK, WHITE } from "@/engine/hive.constants";
 import type { Player } from "@/engine/hive.types";
 import { Board } from "@/features/board/board.component";
@@ -17,7 +17,10 @@ import {
 } from "@/features/dialogs/simple-dialogs.component";
 import { panelView } from "@/features/panel/panel-view.utils";
 import { PlayerPanel } from "@/features/panel/player-panel.component";
+import { type ReplayGame, replayOfEntry, replayOfGame } from "@/features/replay/replay.utils";
+import { ReplayView } from "@/features/replay/replay-view.component";
 import type { Tool } from "@/features/toolbar/toolbar.component";
+import { TransferDialog } from "@/features/transfer/transfer-dialog.component";
 import { usePwaAutoUpdate } from "@/hooks/pwa-update.hook";
 import { useScreenRefresh } from "@/hooks/screen-refresh.hook";
 import { useStableCallback } from "@/hooks/stable-callback.hook";
@@ -33,7 +36,11 @@ export function App() {
   const settings = useSettingsStore();
   const historyEntries = useHistoryStore((state) => state.entries);
   const controller = useGameController();
-  const { game, position, outcome, dialog, openDialog, closeDialog } = controller;
+  const { game, position, outcome, openDialog, closeDialog } = controller;
+  const [replay, setReplay] = useState<ReplayGame | null>(null);
+  const [showAllGames, setShowAllGames] = useState(false);
+  // The dialog that started a replay waits, open but not shown, so the chess clock stands still.
+  const dialog = replay === null ? controller.dialog : null;
   const occupied = useMemo(() => Object.keys(position.board), [position.board]);
   const boardView = useBoardView(occupied, game.id, useViewport());
   const screenRefresh = useScreenRefresh(position.turnsTaken, settings.autoRefresh);
@@ -84,7 +91,7 @@ export function App() {
 
   return (
     <>
-      <main className="app">
+      <main className="app" inert={replay !== null}>
         {panel(BLACK)}
         <div className="board-area">
           <Board
@@ -111,6 +118,15 @@ export function App() {
         </div>
         {panel(WHITE)}
       </main>
+      {replay !== null && (
+        <ReplayView
+          game={replay}
+          flip={settings.flip}
+          opener={controller.dialogPlayer}
+          background={settings.background}
+          onClose={() => setReplay(null)}
+        />
+      )}
       <DialogFlipContext.Provider
         value={{
           flipped: settings.flip && controller.dialogPlayer === BLACK,
@@ -126,6 +142,7 @@ export function App() {
             onHistory={() => openDialog("history")}
             onSettings={() => openDialog("settings")}
             onRules={() => openDialog("rules")}
+            onTransfer={() => openDialog("transfer")}
             onResign={controller.resign}
             onClose={closeDialog}
           />
@@ -139,12 +156,16 @@ export function App() {
             outcome={outcome}
             onNew={controller.startNew}
             onHistory={() => openDialog("history")}
+            onReplay={() => setReplay(replayOfGame(game, outcome))}
             onClose={closeDialog}
           />
         )}
         {dialog === "history" && (
           <HistoryDialog
             entries={historyEntries}
+            showAll={showAllGames}
+            onShowAll={setShowAllGames}
+            onReplay={(entry) => setReplay(replayOfEntry(entry))}
             onAskClear={() => openDialog("askClear")}
             onClose={closeDialog}
           />
@@ -163,6 +184,9 @@ export function App() {
           />
         )}
         {dialog === "rules" && <RulesDialog onClose={closeDialog} />}
+        {dialog === "transfer" && (
+          <TransferDialog onImport={controller.importBackup} onClose={closeDialog} />
+        )}
       </DialogFlipContext.Provider>
       {screenRefresh.frame && (
         <div className={`refresh ${screenRefresh.frame}`} aria-hidden="true" />

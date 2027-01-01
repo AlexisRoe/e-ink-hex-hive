@@ -53,6 +53,27 @@ function TrayButton({
   );
 }
 
+/** Props of {@link Tray}. */
+interface TrayProps {
+  /** Places of the tray. */
+  items: readonly TrayItem[];
+  /** Owner of the tiles. */
+  player: Player;
+  /** The player picked a tile. */
+  onPick: (type: TileType) => void;
+}
+
+/** The tiles a player has not placed yet. */
+export function Tray({ items, player, onPick }: TrayProps) {
+  return (
+    <div className={items.length > ROOMY_TRAY_PLACES ? "tray many" : "tray"}>
+      {items.map((item) => (
+        <TrayButton key={item.type} item={item} player={player} onPick={onPick} />
+      ))}
+    </div>
+  );
+}
+
 /**
  * Status line, tools and tray of one player. Re-renders only when its own content
  * changes, so the other player's panel is never touched.
@@ -103,11 +124,7 @@ export const PlayerPanel = memo(
             onTool={(tool) => onTool(tool, player)}
           />
         </div>
-        <div className={view.tray.length > ROOMY_TRAY_PLACES ? "tray many" : "tray"}>
-          {view.tray.map((item) => (
-            <TrayButton key={item.type} item={item} player={player} onPick={onPick} />
-          ))}
-        </div>
+        <Tray items={view.tray} player={player} onPick={onPick} />
       </section>
     );
   },

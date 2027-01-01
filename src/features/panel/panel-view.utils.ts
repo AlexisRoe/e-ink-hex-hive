@@ -93,7 +93,7 @@ function turnMessage({ position, selection, notice }: PanelInput, canPass: boole
 }
 
 /** Tile types in the trays of a game, in order. */
-function trayTypes(expansions: Expansions): TileType[] {
+export function trayTypes(expansions: Expansions): TileType[] {
   const unused = EXPANSION_TYPES.filter((type) => !expansions[type]);
 
   return TILE_TYPES.filter((type) => !unused.some((other) => other === type));

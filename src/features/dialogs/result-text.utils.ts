@@ -17,7 +17,11 @@ export function formatEnded(timestamp: number): string {
 }
 
 /** Result column of a history row, e.g. "Ann won by resignation". */
-export function historyResultText({ outcome, how, names }: HistoryEntry): string {
+export function historyResultText({
+  outcome,
+  how,
+  names,
+}: Pick<HistoryEntry, "outcome" | "how" | "names">): string {
   if (outcome === null) return "Not finished";
 
   if (outcome === "draw") return "Draw";

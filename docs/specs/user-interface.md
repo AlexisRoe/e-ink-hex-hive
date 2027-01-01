@@ -1,6 +1,6 @@
 # User interface
 
-What the app shows and how it reacts. Reasons are in the ADRs on [repaint](../decisions/0008-minimal-repaint.md), [gestures](../decisions/0009-board-gestures.md), [layout](../decisions/0010-layout-and-menu.md) and [chess clock](../decisions/0017-chess-clock.md).
+What the app shows and how it reacts. Reasons are in the ADRs on [repaint](../decisions/0008-minimal-repaint.md), [gestures](../decisions/0009-board-gestures.md), [layout](../decisions/0010-layout-and-menu.md), [chess clock](../decisions/0017-chess-clock.md) and [replay, export and import](../decisions/0019-replay-export-import.md).
 
 ## Screen
 
@@ -82,7 +82,7 @@ Off by default. The setting applies from the next game on; a game without a move
 
 ## Dialogs
 
-Menu (New game, History, Settings, Rules, resign), confirmation before abandoning a game, result, history with wins per colour, settings, rules. Face to face, the menu faces the player who opened it, the result faces the winner. Every dialog stays that way and has a button that turns it to the other player.
+Menu (New game, History, Settings, Rules, Export / import, resign), confirmation before abandoning a game, result, history with wins per colour, settings, rules. Face to face, the menu faces the player who opened it, the result faces the winner. Every dialog stays that way and has a button that turns it to the other player.
 
 | Setting | Values | Default |
 | --- | --- | --- |
@@ -95,3 +95,18 @@ Menu (New game, History, Settings, Rules, resign), confirmation before abandonin
 | Optional insects | mosquito, ladybug, pillbug, each on or off | all off |
 
 Optional insects apply from the next game. A game without any move takes them over at once.
+
+## Replay
+
+The history has a **Replay** button for every game whose moves are [known](data-and-offline.md#moves-in-the-history); the result of a game has one too. **Show all games** stays as chosen until the app is closed. On phones the history leaves out the rounds, so the button fits beside long names.
+
+- The replay covers the game screen and starts before the first turn. The running game stays as it is and its chess clock stands still. Closing returns to the dialog the replay was started from.
+- Both panels show the word **Replay**, the counter (`12 / 35` turns) and the same controls: first, back, forward, last and **Close**. Face to face, Black's are upside down, so both players can use them. After the last turn the result is added.
+- The trays show the tiles left at that point and cannot be used. No panel is highlighted.
+- Last-move marks and stack contents work as in the game.
+- The view shows every space the game ever used and never moves, so a step changes only the tiles, marks and numbers it concerns. There is no zoom and no autoplay.
+- On a keyboard: arrow left and right, Home, End, and Escape to close.
+
+## Export and import
+
+**Export / import** in the menu opens a dialog with **Export** (download), **Share export** (only where the device can share files) and **Import**. After a file is chosen, a summary lists its parts, each with a checkbox and a line that says what it does here, for example "Adds 3 new games." **Import** takes over the selected parts, **Cancel** goes back. Results and errors appear as a line in the dialog. Content and checks are described in [data and offline use](data-and-offline.md#export-and-import).

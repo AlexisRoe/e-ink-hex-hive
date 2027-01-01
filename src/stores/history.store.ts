@@ -1,7 +1,11 @@
 import { create } from "zustand";
-import type { Outcome } from "@/engine/hive.types";
+import { HISTORY_REPLAYS_MAX, REPLAY_TURNS_MAX } from "@/config/app.config";
+import { BLACK, WHITE } from "@/engine/hive.constants";
+import type { Expansions, Move, Outcome } from "@/engine/hive.types";
 import {
+  isExpansions,
   isInt,
+  isMoveList,
   isName,
   isNum,
   isObject,
@@ -9,6 +13,7 @@ import {
   isPair,
   isPlayer,
   isTurnCount,
+  sanitizeExpansions,
 } from "@/storage/guards.utils";
 import { readJson, writeJson } from "@/storage/local-storage.utils";
 import { HISTORY_STORAGE_KEY } from "@/storage/storage.constants";
@@ -32,10 +37,17 @@ export interface HistoryEntry {
   outcome: Outcome | null;
   /** Turns played by both players. */
   turns: number;
+  /** Every turn, for a replay; missing in old, very long and damaged entries. */
+  moves?: readonly Move[];
+  /** Optional tiles the moves were played with; always present together with `moves`. */
+  expansions?: Expansions;
 }
 
-/** True for a structurally valid history entry. */
-export function isHistoryEntry(value: unknown): value is HistoryEntry {
+/** The fields every entry has; the moves for a replay are checked on their own. */
+type HistoryResult = Omit<HistoryEntry, "moves" | "expansions">;
+
+/** True for an entry with a structurally valid result. */
+export function isHistoryEntry(value: unknown): value is HistoryResult & Record<string, unknown> {
   if (!isObject(value)) return false;
 
   const isResultValid =
@@ -55,9 +67,67 @@ export function isHistoryEntry(value: unknown): value is HistoryEntry {
   );
 }
 
+/** The entry without the moves for a replay. */
+export function withoutMoves({ moves, expansions, ...result }: HistoryEntry): HistoryEntry {
+  return result;
+}
+
+/** Copies the known fields of a valid entry; damaged moves cost only the replay. */
+function cleanEntry(entry: HistoryResult & Record<string, unknown>): HistoryEntry {
+  const { n, gameId, end, names, how, outcome, turns, moves, expansions } = entry;
+  const result: HistoryResult = {
+    n,
+    gameId,
+    end,
+    names: [names[WHITE], names[BLACK]],
+    how,
+    outcome,
+    turns,
+  };
+  const isReplayable =
+    turns > 0 && isMoveList(moves) && moves.length === turns && isExpansions(expansions);
+
+  return isReplayable ? { ...result, moves, expansions: sanitizeExpansions(expansions) } : result;
+}
+
 /** Keeps the valid entries of stored history data. */
 export function sanitizeHistory(value: unknown): HistoryEntry[] {
-  return Array.isArray(value) ? value.filter(isHistoryEntry) : [];
+  return Array.isArray(value) ? value.filter(isHistoryEntry).map(cleanEntry) : [];
+}
+
+/** Keeps the moves of the newest games only, so the history cannot outgrow the storage. */
+export function limitReplays(entries: readonly HistoryEntry[]): HistoryEntry[] {
+  let replays = 0;
+
+  return [...entries]
+    .reverse()
+    .map((entry) => {
+      if (!entry.moves) return entry;
+
+      if (entry.moves.length > REPLAY_TURNS_MAX || replays >= HISTORY_REPLAYS_MAX) {
+        return withoutMoves(entry);
+      }
+
+      replays++;
+
+      return entry;
+    })
+    .reverse();
+}
+
+/** The games of `imported` that are not in `entries` yet, each once. */
+export function missingGames(
+  entries: readonly HistoryEntry[],
+  imported: readonly HistoryEntry[],
+): HistoryEntry[] {
+  const known = new Set(entries.map((entry) => entry.gameId));
+
+  return imported.filter(({ gameId }) => {
+    const isNew = !known.has(gameId);
+    known.add(gameId);
+
+    return isNew;
+  });
 }
 
 /** Accepts any stored value; `sanitizeHistory` filters it afterwards. */
@@ -70,12 +140,20 @@ export type NewHistoryEntry = Omit<HistoryEntry, "n">;
 export interface HistoryState {
   /** Recorded games, oldest first. */
   entries: HistoryEntry[];
-  /** Appends an entry with the next running number. */
+  /**
+   * Appends an entry with the next running number. It replaces an earlier entry of the same
+   * game, except that an unfinished game never replaces a result.
+   */
   add: (entry: NewHistoryEntry) => void;
   /** Removes the entry of a game whose end was undone. */
   remove: (gameId: number) => void;
   /** Removes every entry. */
   clear: () => void;
+  /**
+   * Adds the games that are not in the history yet, in order of their end, and numbers all
+   * entries again. Returns false, with nothing changed, when the storage has no room.
+   */
+  merge: (imported: readonly HistoryEntry[]) => boolean;
 }
 
 /** The games to show: every entry, or only fully played games (not resigned, lost on time or abandoned). */
@@ -108,19 +186,56 @@ export function winStats(entries: readonly HistoryEntry[]): WinStats {
 
 /** Game history, persisted locally. */
 export const useHistoryStore = create<HistoryState>()((set, get) => {
-  /** Persists and publishes new entries. */
-  const save = (entries: HistoryEntry[]) => {
-    writeJson(HISTORY_STORAGE_KEY, entries);
-    set({ entries });
+  /**
+   * Persists and publishes new entries. When the storage is full the moves go, so that every
+   * result is kept. Returns false when nothing could be saved.
+   */
+  const save = (next: readonly HistoryEntry[], isOptional = false): boolean => {
+    const entries = limitReplays(next);
+
+    if (writeJson(HISTORY_STORAGE_KEY, entries)) {
+      set({ entries });
+
+      return true;
+    }
+
+    const results = entries.map(withoutMoves);
+    const isSaved = writeJson(HISTORY_STORAGE_KEY, results);
+
+    if (isSaved || !isOptional) set({ entries: isSaved ? results : entries });
+
+    return isSaved;
   };
 
   return {
     entries: sanitizeHistory(readJson(HISTORY_STORAGE_KEY, isAnything, [])),
     add: (entry) => {
-      const previous = get().entries;
+      const isSame = (other: HistoryEntry) => other.gameId === entry.gameId;
+      const known = get().entries.find(isSame);
+
+      if (known && known.how !== "unfinished" && entry.how === "unfinished") return;
+
+      const previous = get().entries.filter((other) => !isSame(other));
       save([...previous, { n: (previous.at(-1)?.n ?? 0) + 1, ...entry }]);
     },
-    remove: (gameId) => save(get().entries.filter((entry) => entry.gameId !== gameId)),
-    clear: () => save([]),
+    remove: (gameId) => {
+      save(get().entries.filter((entry) => entry.gameId !== gameId));
+    },
+    clear: () => {
+      save([]);
+    },
+    merge: (imported) => {
+      const { entries } = get();
+      const added = missingGames(entries, imported);
+
+      if (added.length === 0) return true;
+
+      const merged = [...entries, ...added].sort((a, b) => a.end - b.end);
+
+      return save(
+        merged.map((entry, index) => ({ ...entry, n: index + 1 })),
+        true,
+      );
+    },
   };
 });

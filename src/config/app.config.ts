@@ -45,3 +45,15 @@ export const CLOCK_STEP_MS = 10 * 1000;
 
 /** Time a player gets back when a loss on time is undone, in milliseconds. */
 export const CLOCK_UNDO_MS = MINUTE_MS;
+
+/** Newest games in the history that keep their moves for a replay; older ones keep only the result. */
+export const HISTORY_REPLAYS_MAX = 100;
+
+/** Longest game, in turns, that keeps its moves in the history. */
+export const REPLAY_TURNS_MAX = 500;
+
+/** Largest file the import reads, in bytes; about what a browser stores for the app. */
+export const IMPORT_MAX_BYTES = 5 * 1024 * 1024;
+
+/** How long an exported file stays available to the browser's download, in milliseconds. */
+export const DOWNLOAD_URL_MS = MINUTE_MS;

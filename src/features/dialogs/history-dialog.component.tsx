@@ -1,6 +1,6 @@
-import { useState } from "react";
 import { BLACK, TURNS_PER_ROUND, WHITE } from "@/engine/hive.constants";
 import { Chip } from "@/features/panel/icons.component";
+import { StepIcon } from "@/features/replay/step-icon.component";
 import { type HistoryEntry, visibleHistory, winStats } from "@/stores/history.store";
 import { Modal } from "./modal.component";
 import { formatEnded, historyResultText, plural } from "./result-text.utils";
@@ -9,6 +9,12 @@ import { formatEnded, historyResultText, plural } from "./result-text.utils";
 interface HistoryDialogProps {
   /** Recorded games, oldest first. */
   entries: readonly HistoryEntry[];
+  /** Also list games that were not played to the end. */
+  showAll: boolean;
+  /** Switches the list between all and fully played games. */
+  onShowAll: (showAll: boolean) => void;
+  /** Replays a game whose moves are known. */
+  onReplay: (entry: HistoryEntry) => void;
   /** Asks to confirm clearing the history. */
   onAskClear: () => void;
   /** Closes the dialog. */
@@ -19,8 +25,14 @@ interface HistoryDialogProps {
  * Recorded games, newest first, with wins per colour. Shows only fully played
  * games until "Show all games" is switched on.
  */
-export function HistoryDialog({ entries, onAskClear, onClose }: HistoryDialogProps) {
-  const [showAll, setShowAll] = useState(false);
+export function HistoryDialog({
+  entries,
+  showAll,
+  onShowAll,
+  onReplay,
+  onAskClear,
+  onClose,
+}: HistoryDialogProps) {
   const visible = visibleHistory(entries, showAll);
   const { wins, draws } = winStats(visible);
 
@@ -35,7 +47,7 @@ export function HistoryDialog({ entries, onAskClear, onClose }: HistoryDialogPro
         <input
           type="checkbox"
           checked={showAll}
-          onChange={(event) => setShowAll(event.target.checked)}
+          onChange={(event) => onShowAll(event.target.checked)}
         />
         Show all games
       </label>
@@ -48,7 +60,8 @@ export function HistoryDialog({ entries, onAskClear, onClose }: HistoryDialogPro
                 <th>Ended</th>
                 <th>White vs Black</th>
                 <th>Result</th>
-                <th className="n">Rounds</th>
+                <th className="n rounds">Rounds</th>
+                <th className="n">Replay</th>
               </tr>
             </thead>
             <tbody>
@@ -60,7 +73,19 @@ export function HistoryDialog({ entries, onAskClear, onClose }: HistoryDialogPro
                     {entry.names[WHITE]} vs {entry.names[BLACK]}
                   </td>
                   <td>{historyResultText(entry)}</td>
-                  <td className="n">{Math.ceil(entry.turns / TURNS_PER_ROUND)}</td>
+                  <td className="n rounds">{Math.ceil(entry.turns / TURNS_PER_ROUND)}</td>
+                  <td className="n">
+                    {entry.moves && (
+                      <button
+                        type="button"
+                        className="play"
+                        aria-label={`Replay game ${entry.n}`}
+                        onClick={() => onReplay(entry)}
+                      >
+                        <StepIcon step="forward" />
+                      </button>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>

@@ -654,3 +654,39 @@ th.n {
 .insects dd {
   margin: 0;
 }
+/* Replay: covers the running game, which keeps its place and size below. */
+.replay {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  background: var(--paper);
+}
+.replay:focus {
+  outline: none;
+}
+.replay .toolbar .close {
+  width: auto;
+  margin-left: 6px;
+  padding: 0 12px;
+  border: 2px solid var(--ink);
+}
+button.play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+tr:has(.play) td {
+  vertical-align: middle;
+}
+/* Phones: room for the replay button beside long names. */
+@media (max-width: 600px) {
+  .rounds {
+    display: none;
+  }
+}
+.file-name {
+  overflow-wrap: anywhere;
+}

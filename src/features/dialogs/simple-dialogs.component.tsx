@@ -18,6 +18,8 @@ interface MenuDialogProps {
   onSettings: () => void;
   /** Opens the rules. */
   onRules: () => void;
+  /** Opens export and import. */
+  onTransfer: () => void;
   /** The given player resigns. */
   onResign: (player: Player) => void;
   /** Closes the menu. */
@@ -32,6 +34,7 @@ export function MenuDialog({
   onHistory,
   onSettings,
   onRules,
+  onTransfer,
   onResign,
   onClose,
 }: MenuDialogProps) {
@@ -51,6 +54,9 @@ export function MenuDialog({
         </button>
         <button type="button" onClick={onRules}>
           Rules
+        </button>
+        <button type="button" onClick={onTransfer}>
+          Export / import
         </button>
       </div>
       {canResign && (
@@ -98,12 +104,21 @@ interface GameOverDialogProps {
   onNew: () => void;
   /** Opens the history. */
   onHistory: () => void;
+  /** Replays the game. */
+  onReplay: () => void;
   /** Closes the dialog to look at the board. */
   onClose: () => void;
 }
 
 /** Result of a finished game. */
-export function GameOverDialog({ game, outcome, onNew, onHistory, onClose }: GameOverDialogProps) {
+export function GameOverDialog({
+  game,
+  outcome,
+  onNew,
+  onHistory,
+  onReplay,
+  onClose,
+}: GameOverDialogProps) {
   const { title, reason } = gameEndText(outcome, finishHow(game), game.names);
   const rounds = Math.ceil(game.moves.length / TURNS_PER_ROUND);
 
@@ -119,6 +134,9 @@ export function GameOverDialog({ game, outcome, onNew, onHistory, onClose }: Gam
         </button>
         <button type="button" onClick={onHistory}>
           History
+        </button>
+        <button type="button" onClick={onReplay}>
+          Replay
         </button>
         <button type="button" onClick={onClose}>
           Look at board
