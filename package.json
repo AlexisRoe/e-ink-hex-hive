@@ -44,7 +44,7 @@
     "node": ">=24.17.0"
   },
   "dependencies": {
-    "@fontsource/atkinson-hyperlegible": "5.3.1",
+    "@fontsource/atkinson-hyperlegible": "6.0.0",
     "e-ink-ui-lib": "1.8.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
