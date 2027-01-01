@@ -28,6 +28,17 @@ const storageOf = ({ storage = {}, game }) =>
       }
     : storage;
 
+/** Runs in the page: replaces the storage and removes the board, so the reload can be awaited. */
+function resetPage(storage) {
+  localStorage.clear();
+
+  for (const [key, value] of Object.entries(storage)) {
+    localStorage.setItem(key, JSON.stringify(value));
+  }
+
+  document.querySelector("svg.board").remove();
+}
+
 /** Time for the page to settle after a step. */
 const STEP_MS = 60;
 
@@ -46,9 +57,7 @@ for (const scene of JSON.parse(readFileSync(SCENES, "utf8"))) {
   });
   await page.send("Page.navigate", { url: BASE });
   await waitFor("the app", isReady);
-  await page.evaluate(
-    `localStorage.clear(); for (const [key, value] of Object.entries(${JSON.stringify(storageOf(scene))})) localStorage.setItem(key, JSON.stringify(value)); document.querySelector("svg.board").remove(); true`,
-  );
+  await page.call(resetPage, storageOf(scene));
   await page.send("Page.reload", { ignoreCache: true });
   await waitFor("the app", isReady);
   await page.evaluate("document.fonts.ready.then(() => true)");

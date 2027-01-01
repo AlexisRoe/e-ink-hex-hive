@@ -25,6 +25,39 @@ export async function waitFor(what, check, timeoutMs = 15_000) {
   throw new Error(`Timed out waiting for ${what}`);
 }
 
+/** Runs in the page: clicks the button with this text or accessible name. */
+function clickInPage(name, within) {
+  const button = [...document.querySelectorAll(within)].find(
+    (element) => element.textContent.trim() === name || element.getAttribute("aria-label") === name,
+  );
+
+  if (!button) throw new Error(`no button ${name}`);
+
+  button.click();
+}
+
+/** Runs in the page: taps the centre of a space. */
+function tapInPage(space) {
+  const target = document.querySelector(`[data-target="${space}"]`);
+  const element = target ?? document.querySelector(`[data-space="${space}"] polygon`);
+
+  if (!element) throw new Error(`no space ${space}`);
+
+  const rect = element.getBoundingClientRect();
+  const at = {
+    bubbles: true,
+    pointerId: 1,
+    pointerType: "touch",
+    clientX: rect.x + rect.width / 2,
+    clientY: rect.y + rect.height / 2,
+  };
+  const board = document.querySelector("svg.board");
+  // A synthetic pointer cannot be captured.
+  board.setPointerCapture = () => {};
+  board.dispatchEvent(new PointerEvent("pointerdown", at));
+  board.dispatchEvent(new PointerEvent("pointerup", at));
+}
+
 /** Starts Chrome on `port` and returns functions to control its page. */
 export async function startChrome(port) {
   const chrome = spawn(
@@ -56,8 +89,10 @@ export async function startChrome(port) {
     const message = JSON.parse(event.data);
 
     if (message.id) {
-      pending.get(message.id)?.(message);
+      const settle = pending.get(message.id);
       pending.delete(message.id);
+
+      if (typeof settle === "function") settle(message);
     } else if (["Runtime.exceptionThrown", "Log.entryAdded"].includes(message.method)) {
       logs.push(JSON.stringify(message.params).slice(0, 300));
     }
@@ -81,22 +116,32 @@ export async function startChrome(port) {
     return result.value;
   };
 
+  /** Calls `pageFunction` in the page with `args` passed as data, never as code. */
+  const call = async (pageFunction, ...args) => {
+    const { result: page } = await send("Runtime.evaluate", { expression: "globalThis" });
+    const { exceptionDetails } = await send("Runtime.callFunctionOn", {
+      functionDeclaration: pageFunction.toString(),
+      objectId: page.objectId,
+      arguments: args.map((value) => ({ value })),
+      awaitPromise: true,
+    });
+
+    if (exceptionDetails) {
+      throw new Error(exceptionDetails.exception?.description ?? exceptionDetails.text);
+    }
+  };
+
   await Promise.all([send("Page.enable"), send("Runtime.enable"), send("Log.enable")]);
 
   return {
     send,
     evaluate,
     logs,
+    call,
     /** Clicks the first button in `within` with this text or accessible name. */
-    click: (name, within = "button") =>
-      evaluate(
-        `(() => { const name = ${JSON.stringify(name)}; const el = [...document.querySelectorAll(${JSON.stringify(within)})].find((e) => e.textContent.trim() === name || e.getAttribute("aria-label") === name); if (!el) throw new Error("no button " + name); el.click(); return true; })()`,
-      ),
+    click: (name, within = "button") => call(clickInPage, name, within),
     /** Taps the centre of a space, which must hold a tile or a target. */
-    tap: (space) =>
-      evaluate(
-        `(() => { const at = ${JSON.stringify(space)}; const el = document.querySelector('[data-target="' + at + '"]') ?? document.querySelector('[data-space="' + at + '"] polygon'); if (!el) throw new Error("no space " + at); const r = el.getBoundingClientRect(); const init = { bubbles: true, pointerId: 1, pointerType: "touch", clientX: r.x + r.width / 2, clientY: r.y + r.height / 2 }; const svg = document.querySelector("svg.board"); svg.setPointerCapture = () => {}; svg.dispatchEvent(new PointerEvent("pointerdown", init)); svg.dispatchEvent(new PointerEvent("pointerup", init)); return true; })()`,
-      ),
+    tap: (space) => call(tapInPage, space),
     close: () => {
       socket.close();
       chrome.kill();
