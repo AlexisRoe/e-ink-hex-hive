@@ -1,9 +1,17 @@
 import { create } from "zustand";
-import { BLACK, WHITE } from "@/engine/hive.constants";
-import type { Move, Outcome, Player, Position } from "@/engine/hive.types";
+import { BLACK, NO_EXPANSIONS, WHITE } from "@/engine/hive.constants";
+import type { Expansions, Move, Outcome, Player, Position } from "@/engine/hive.types";
 import { isLegal, replayMoves } from "@/engine/moves.utils";
 import { applyMove, initialPosition, opponent, outcomeOf } from "@/engine/position.utils";
-import { isMoveList, isName, isNum, isObject, isPair, isPlayer } from "@/storage/guards.utils";
+import {
+  isMoveList,
+  isName,
+  isNum,
+  isObject,
+  isPair,
+  isPlayer,
+  sanitizeExpansions,
+} from "@/storage/guards.utils";
 import { readJson, writeJson } from "@/storage/local-storage.utils";
 import { GAME_STORAGE_KEY, STORED_TURNS_MAX } from "@/storage/storage.constants";
 import { useHistoryStore } from "./history.store";
@@ -15,6 +23,8 @@ export interface Game {
   id: number;
   /** Player names: White, Black. */
   names: [string, string];
+  /** Optional tiles this game is played with; fixed when it starts. */
+  expansions: Expansions;
   /** Every turn so far. */
   moves: Move[];
   /** Player who resigned, or null. */
@@ -50,11 +60,16 @@ interface GameActions {
 /** Game store: state plus actions. */
 export type GameState = GameData & GameActions;
 
-/** Creates a fresh game with the given player names. */
-export function createGame(names: readonly [string, string], now = Date.now()): Game {
+/** Creates a fresh game with the given player names and expansion tiles. */
+export function createGame(
+  names: readonly [string, string],
+  now = Date.now(),
+  expansions: Expansions = NO_EXPANSIONS,
+): Game {
   return {
     id: now,
     names: [names[WHITE], names[BLACK]],
+    expansions,
     moves: [],
     resigned: null,
     recorded: false,
@@ -66,8 +81,11 @@ export function gameOutcome({ game, position }: GameData): Outcome | null {
   return game.resigned === null ? outcomeOf(position) : opponent(game.resigned);
 }
 
+/** A game as saved by any version; those before the expansion tiles have no `expansions`. */
+type StoredGame = Omit<Game, "expansions"> & { expansions?: unknown };
+
 /** Type guard for `readJson`: a well-formed stored game (null never passes). */
-function isStoredGame(value: unknown): value is Game | null {
+function isStoredGame(value: unknown): value is StoredGame | null {
   return (
     isObject(value) &&
     isNum(value.id) &&
@@ -98,19 +116,25 @@ function record(data: GameData): Game {
   return { ...game, recorded: true };
 }
 
-/** Empty game with the names from the settings. */
+/** Empty game with the names and expansion tiles from the settings. */
 function newGameData(): GameData {
-  return { game: createGame(useSettingsStore.getState().names), position: initialPosition() };
+  const { names, expansions } = useSettingsStore.getState();
+
+  return {
+    game: createGame(names, Date.now(), expansions),
+    position: initialPosition(expansions),
+  };
 }
 
 /** Loads the saved game, or creates a new one when none is valid. */
 function loadGameData(): GameData {
-  const stored = readJson<Game | null>(GAME_STORAGE_KEY, isStoredGame, null);
+  const stored = readJson<StoredGame | null>(GAME_STORAGE_KEY, isStoredGame, null);
 
   if (!stored) return newGameData();
 
-  const { position, moves } = replayMoves(stored.moves);
-  const game = { ...stored, moves };
+  const expansions = sanitizeExpansions(stored.expansions);
+  const { position, moves } = replayMoves(stored.moves, expansions);
+  const game = { ...stored, expansions, moves };
 
   // A shortened move list is a running game again, so its result can be recorded.
   return {
@@ -156,7 +180,7 @@ export const useGameStore = create<GameState>()((set, get) => {
 
       if (game.resigned !== null) save({ game: running, position });
       else {
-        const replay = replayMoves(game.moves.slice(0, -1));
+        const replay = replayMoves(game.moves.slice(0, -1), game.expansions);
         save({ game: { ...running, moves: replay.moves }, position: replay.position });
       }
     },

@@ -117,6 +117,24 @@ describe("loading", () => {
     expect(saved().moves).toEqual([]);
   });
 
+  it("loads games saved before the expansion tiles", () => {
+    const { expansions: _, ...old } = { ...gameState().game, moves: OPENING };
+    localStorage.setItem(GAME_STORAGE_KEY, JSON.stringify(old));
+    gameState().load();
+    expect(gameState().game.moves).toEqual(OPENING);
+    expect(gameState().game.expansions).toEqual({ M: false, L: false, P: false });
+  });
+
+  it("keeps the expansion tiles of a game on load and undo", () => {
+    const expansions = { M: false, L: false, P: true };
+    loadGame([["p", "P", "0,0"], ...OPENING.slice(1, 2)], { expansions });
+    expect(gameState().game.moves).toHaveLength(2);
+    gameState().undo();
+    expect(gameState().game).toMatchObject({ expansions, moves: [["p", "P", "0,0"]] });
+    loadGame([["p", "P", "0,0"]]);
+    expect(gameState().game.moves).toEqual([]);
+  });
+
   it("renames players in the running game", () => {
     loadGame(OPENING);
     gameState().renamePlayers(["Ann", "Ben"]);

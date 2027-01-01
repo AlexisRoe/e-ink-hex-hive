@@ -6,8 +6,9 @@ import {
   type BoardBackground,
   NAME_MAX_LENGTH,
 } from "@/config/app.config";
-import { BLACK, WHITE } from "@/engine/hive.constants";
-import { isObject, isPair, isStr } from "@/storage/guards.utils";
+import { BLACK, NO_EXPANSIONS, WHITE } from "@/engine/hive.constants";
+import type { Expansions } from "@/engine/hive.types";
+import { isObject, isPair, isStr, sanitizeExpansions } from "@/storage/guards.utils";
 import { readJson, writeJson } from "@/storage/local-storage.utils";
 import { SETTINGS_STORAGE_KEY } from "@/storage/storage.constants";
 
@@ -26,6 +27,8 @@ export interface SettingsData {
   autoRefresh: AutoRefreshTurns;
   /** Pattern behind the hive. */
   background: BoardBackground;
+  /** Optional tiles for the next game. */
+  expansions: Expansions;
 }
 
 /** Default name per player, used when a name is left empty. */
@@ -38,6 +41,7 @@ export const DEFAULT_SETTINGS: Readonly<SettingsData> = {
   theme: "light",
   autoRefresh: 0,
   background: "honeycomb",
+  expansions: NO_EXPANSIONS,
 };
 
 /**
@@ -60,6 +64,7 @@ export function sanitizeSettings(value: unknown): SettingsData {
     background:
       BOARD_BACKGROUNDS.find((background) => background === stored.background) ??
       DEFAULT_SETTINGS.background,
+    expansions: sanitizeExpansions(stored.expansions),
   };
 }
 

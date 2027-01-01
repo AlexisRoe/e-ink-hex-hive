@@ -7,6 +7,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 ### Added
 
 - Hive base game for two players on one device, with a rules engine ported from the prototype.
+- Optional expansion tiles: mosquito, ladybug and pillbug, each off by default.
 - Board with legal spaces, last-move marks, stack contents, zoom, pan and unlimited undo.
 - Trays and dialogs for face-to-face or side-by-side seating.
 - Menu with new game, history, settings, rules and resigning.

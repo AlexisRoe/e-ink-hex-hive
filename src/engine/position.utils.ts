@@ -1,24 +1,42 @@
 import { neighbors } from "./hex.utils";
 import {
   BLACK,
+  NO_EXPANSIONS,
   QUEEN_DEADLINE_TURN,
   SIDES,
   STARTING_RESERVE,
   TURNS_PER_ROUND,
   WHITE,
 } from "./hive.constants";
-import type { Board, Move, Outcome, Player, Position, Reserve, Space, Tile } from "./hive.types";
+import type {
+  Board,
+  Expansions,
+  Move,
+  Outcome,
+  Player,
+  Position,
+  Reserve,
+  Space,
+  Tile,
+} from "./hive.types";
 
 /** The other player. */
 export function opponent(player: Player): Player {
   return player === WHITE ? BLACK : WHITE;
 }
 
-/** Position before the first turn. */
-export function initialPosition(): Position {
+/** Tiles each player starts with; one of each chosen expansion tile. */
+function startingReserve({ M, L, P }: Expansions): Reserve {
+  return { ...STARTING_RESERVE, M: Number(M), L: Number(L), P: Number(P) };
+}
+
+/** Position before the first turn of a game with the given expansion tiles. */
+export function initialPosition(expansions: Expansions = NO_EXPANSIONS): Position {
+  const reserve = startingReserve(expansions);
+
   return {
     board: {},
-    reserves: [STARTING_RESERVE, STARTING_RESERVE],
+    reserves: [reserve, reserve],
     turn: WHITE,
     turnsTaken: 0,
     last: null,

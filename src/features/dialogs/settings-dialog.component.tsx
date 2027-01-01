@@ -11,6 +11,7 @@ import type { Player } from "@/engine/hive.types";
 import { Chip } from "@/features/panel/icons.component";
 import { DEFAULT_NAMES, type SettingsData, type Theme } from "@/stores/settings.store";
 import { formatBuildTime, isSha, SHORT_SHA_LENGTH } from "./build-info.utils";
+import { ExpansionOptions } from "./expansion-options.component";
 import { Modal } from "./modal.component";
 import { type Tab, Tabs } from "./tabs.component";
 
@@ -151,6 +152,7 @@ export function SettingsDialog({
     theme: settings.theme,
     autoRefresh: settings.autoRefresh,
     background: settings.background,
+    expansions: settings.expansions,
   });
 
   /** Changes some form fields. */
@@ -238,6 +240,13 @@ export function SettingsDialog({
             stacked
           />
         </>
+      ),
+    },
+    {
+      id: "game",
+      title: "Game",
+      content: (
+        <ExpansionOptions value={form.expansions} onChange={(expansions) => edit({ expansions })} />
       ),
     },
     { id: "about", title: "About", content: <AboutInfo info={buildInfo} /> },

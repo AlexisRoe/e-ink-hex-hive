@@ -24,6 +24,16 @@ describe("settings", () => {
     expect(sanitizeSettings("broken")).toEqual(DEFAULT_SETTINGS);
   });
 
+  it("checks every expansion tile on its own", () => {
+    const expansions = { M: true, L: "yes", X: true };
+    expect(sanitizeSettings({ expansions }).expansions).toEqual({ M: true, L: false, P: false });
+    expect(sanitizeSettings({ expansions: [true] }).expansions).toEqual({
+      M: false,
+      L: false,
+      P: false,
+    });
+  });
+
   it("saves and loads", () => {
     useSettingsStore.getState().save({ ...DEFAULT_SETTINGS, flip: false, autoRefresh: 10 });
     expect(loadSettings()).toEqual({ ...DEFAULT_SETTINGS, flip: false, autoRefresh: 10 });

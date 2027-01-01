@@ -6,6 +6,9 @@ import { TileIcon } from "@/features/tiles/tile.component";
 import { type Tool, Toolbar, type ToolState } from "@/features/toolbar/toolbar.component";
 import { type PanelView, samePanelView, type TrayItem } from "./panel-view.utils";
 
+/** Most places a tray shows in one row at full size on small screens. */
+const ROOMY_TRAY_PLACES = 5;
+
 /** Props of {@link PlayerPanel}. */
 interface PlayerPanelProps extends ToolState {
   /** Owner of the panel. */
@@ -94,7 +97,7 @@ export const PlayerPanel = memo(
             onTool={(tool) => onTool(tool, player)}
           />
         </div>
-        <div className="tray">
+        <div className={view.tray.length > ROOMY_TRAY_PLACES ? "tray many" : "tray"}>
           {view.tray.map((item) => (
             <TrayButton key={item.type} item={item} player={player} onPick={onPick} />
           ))}

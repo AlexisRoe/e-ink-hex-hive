@@ -1,8 +1,8 @@
-import { SIDES, TILE_TYPES } from "@/engine/hive.constants";
-import type { Outcome, Player, Position, TileType } from "@/engine/hive.types";
+import { EXPANSION_TYPES, SIDES, TILE_TYPES } from "@/engine/hive.constants";
+import type { Expansions, Outcome, Player, Position, TileType } from "@/engine/hive.types";
 import { mustPass, placementTargets } from "@/engine/moves.utils";
 import { mustPlaceQueen, opponent, queenNeighbors } from "@/engine/position.utils";
-import type { Selection } from "@/features/board/board-tap.utils";
+import { type Selection, selectionHint } from "@/features/board/board-tap.utils";
 
 /** One place in a player's tray. */
 export interface TrayItem {
@@ -34,6 +34,8 @@ export interface PanelView {
 export interface PanelInput {
   /** Current position. */
   position: Position;
+  /** Optional tiles of the game. */
+  expansions: Expansions;
   /** Result, or null while the game runs. */
   outcome: Outcome | null;
   /** Player who resigned, or null. */
@@ -65,15 +67,18 @@ function turnMessage({ position, selection, notice }: PanelInput, canPass: boole
 
   if (notice) return notice;
 
-  if (selection) {
-    return selection.kind === "tray"
-      ? "Tap a dashed space to place it"
-      : "Tap a dashed space to move there";
-  }
+  if (selection) return selectionHint(position, selection);
 
   if (mustPlaceQueen(position)) return "You must place your queen now";
 
   return position.reserves[position.turn].Q > 0 ? "Pick a tile to place" : "Place or move a tile";
+}
+
+/** Tile types in the trays of a game, in order. */
+function trayTypes(expansions: Expansions): TileType[] {
+  const unused = EXPANSION_TYPES.filter((type) => !expansions[type]);
+
+  return TILE_TYPES.filter((type) => !unused.some((other) => other === type));
 }
 
 /** Panel content of `player`. */
@@ -94,7 +99,7 @@ export function panelView(input: PanelInput, player: Player): PanelView {
           : waiting,
     queen: queenSides === null ? "" : `Queen ${queenSides}/${SIDES}`,
     canPass,
-    tray: TILE_TYPES.map((type) => ({
+    tray: trayTypes(input.expansions).map((type) => ({
       type,
       count: position.reserves[player][type],
       isPlayable: isOnTurn && placementTargets(position, type).length > 0,
@@ -110,11 +115,13 @@ export function samePanelView(a: PanelView, b: PanelView): boolean {
     a.message === b.message &&
     a.queen === b.queen &&
     a.canPass === b.canPass &&
+    a.tray.length === b.tray.length &&
     a.tray.every((item, i) => {
       const other = b.tray[i];
 
       return (
-        item.count === other?.count &&
+        item.type === other?.type &&
+        item.count === other.count &&
         item.isPlayable === other.isPlayable &&
         item.isSelected === other.isSelected
       );

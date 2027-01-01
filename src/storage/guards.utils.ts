@@ -1,5 +1,5 @@
 import { BLACK, TILE_TYPES, WHITE } from "@/engine/hive.constants";
-import type { Move, Outcome, Player, Space, TileType } from "@/engine/hive.types";
+import type { Expansions, Move, Outcome, Player, Space, TileType } from "@/engine/hive.types";
 import { STORED_NAME_MAX_LENGTH, STORED_TURNS_MAX } from "./storage.constants";
 
 /** A parsed JSON object whose fields are not checked yet. */
@@ -31,6 +31,13 @@ export function isStr(value: unknown, max: number): value is string {
 /** True for a tuple of two values that pass `isItem`. */
 export function isPair<T>(value: unknown, isItem: (item: unknown) => item is T): value is [T, T] {
   return Array.isArray(value) && value.length === 2 && isItem(value[0]) && isItem(value[1]);
+}
+
+/** Stored choice of expansion tiles; everything that is missing or invalid is off. */
+export function sanitizeExpansions(value: unknown): Expansions {
+  const { M, L, P } = isObject(value) ? value : {};
+
+  return { M: M === true, L: L === true, P: P === true };
 }
 
 /** True for a player name of a sane length. */
