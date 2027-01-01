@@ -1,7 +1,7 @@
+import { useStableCallback } from "e-ink-ui-lib";
 import { type PointerEvent, type RefObject, useEffect, useRef } from "react";
 import { HOLD_MS, PAN_FRAME_MS, TAP_TOLERANCE_PX } from "@/config/app.config";
 import type { Space } from "@/engine/hive.types";
-import { useStableCallback } from "@/hooks/stable-callback.hook";
 import {
   dragView,
   type Point,

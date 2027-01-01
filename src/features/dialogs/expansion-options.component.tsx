@@ -1,3 +1,4 @@
+import { Checkbox } from "e-ink-ui-lib";
 import { EXPANSION_TYPES, TILE_NAMES } from "@/engine/hive.constants";
 import type { Expansions } from "@/engine/hive.types";
 
@@ -15,14 +16,13 @@ export function ExpansionOptions({ value, onChange }: ExpansionOptionsProps) {
     <fieldset className="stacked">
       <legend>Optional insects, one of each per player</legend>
       {EXPANSION_TYPES.map((type) => (
-        <label key={type}>
-          <input
-            type="checkbox"
-            checked={value[type]}
-            onChange={(event) => onChange({ ...value, [type]: event.target.checked })}
-          />{" "}
+        <Checkbox
+          key={type}
+          checked={value[type]}
+          onChange={(isOn) => onChange({ ...value, [type]: isOn })}
+        >
           {TILE_NAMES[type]}
-        </label>
+        </Checkbox>
       ))}
     </fieldset>
   );

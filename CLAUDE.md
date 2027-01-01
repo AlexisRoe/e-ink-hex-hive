@@ -30,6 +30,9 @@ Use `npm ci` to install, then once per clone and worktree `npm run prepare` for 
 - Change only DOM nodes that show something new (ADR 0008). The view must not move when a tile is selected.
 - SVG only through JSX; never `innerHTML` or `dangerouslySetInnerHTML`.
 - Tile colours are fixed in both themes.
+- Use e-ink-ui-lib before writing a control, hook or icon (ADR 0018): `Button` (primary), `Button.Outlined` (others, `size="sm"` for minor ones), `Checkbox`, `Input` (`useClear={false}`), `Table` (`stickyHeader wrap`, rows `selectable={false}`), `useStableCallback`, `useEventListener`. For dialogs, tabs and radio buttons use the wrappers in `src/features/dialogs` (`Modal`, `Tabs`, `RadioGroup`).
+- A library component not used before also needs its stylesheet in `src/styles/eink-ui-lib.css`. Never import the library's `style.css` or `ThemeProvider`.
+- Shared wrappers in `src/features/dialogs/`: `Modal` (title, Escape, turning; `list` keeps all but `.scroll` in place), `Tabs` (constant height), `RadioGroup` (typed values: `legend`, `options`, `value`, `onChange`). Put buttons in `<div className="row">`.
 
 ## File naming
 Suffix states the purpose: `*.component.tsx`, `*.hook.ts`, `*.store.ts`, `*.utils.ts`, `*.constants.ts`, `*.config.ts`, `*.types.ts`, tests `*.test.ts(x)` co-located. Lowercase, dash-separated.

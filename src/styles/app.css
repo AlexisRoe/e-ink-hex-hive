@@ -25,6 +25,19 @@
   --veil: rgba(0, 0, 0, 0.6);
   color-scheme: dark;
 }
+/* Design tokens of e-ink-ui-lib, set from the theme above. */
+:root {
+  --eink-color-primary: var(--ink);
+  --eink-color-secondary: var(--paper);
+  --eink-color-background: var(--paper);
+  --eink-color-disabled: var(--mid);
+  --eink-color-grey-70: var(--soft);
+  --eink-color-grey-90: var(--paper);
+  --eink-color-grey-95: var(--paper);
+  --eink-color-overlay-semi-transparent: var(--veil);
+  --eink-font-family-main: inherit;
+  --eink-font-family-secondary: inherit;
+}
 * {
   box-sizing: border-box;
   min-width: 0;
@@ -81,7 +94,20 @@ a:focus-visible {
   outline-offset: 2px;
 }
 button.sm {
-  min-height: 40px;
+  min-height: 46px;
+  font-size: 14px;
+  font-weight: 400;
+}
+/* Library buttons look like the plain ones. */
+.eink-button {
+  border-radius: 8px;
+  padding: 6px 10px;
+  line-height: inherit;
+}
+.eink-button--outlined {
+  background: var(--paper);
+}
+.eink-button--sm {
   font-size: 14px;
   font-weight: 400;
 }
@@ -301,17 +327,6 @@ button.sm {
 .peek .tile-icon {
   height: 36px;
 }
-.refresh {
-  position: fixed;
-  inset: 0;
-  z-index: 10;
-}
-.refresh.black {
-  background: #000;
-}
-.refresh.white {
-  background: #fff;
-}
 /* Phones: tools in their own row, no tile names. */
 @media (max-width: 600px) {
   .panel {
@@ -402,62 +417,41 @@ button.sm {
     line-height: 15px;
   }
 }
-.dlg {
-  position: fixed;
-  inset: 0;
-  background: var(--veil);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  z-index: 5;
+.stats svg {
+  vertical-align: middle;
 }
+/* Library dialog with Hive's frame; the button in the corner turns it to the other player. */
 .box {
-  position: relative;
-  background: var(--paper);
+  max-width: 640px;
+  max-height: min(92dvh, 100%);
+  padding: 20px;
   border: 3px solid var(--ink);
   border-radius: 10px;
-  padding: 20px;
-  max-width: 640px;
-  width: 100%;
-  max-height: 92vh;
-  overflow: auto;
+  gap: 12px 8px;
   user-select: text;
   -webkit-user-select: text;
 }
-/* Round button in the dialog's top-right corner that turns it to the other player. */
-.box button.turn {
-  position: absolute;
-  top: 20px;
-  right: 20px;
+.box h2 {
+  font-size: 26px;
+  line-height: 1.1;
+}
+.box .eink-modal__turn {
   display: flex;
   align-items: center;
   justify-content: center;
   width: 44px;
   min-height: 44px;
   padding: 0;
+  border: 2px solid var(--ink);
   border-radius: 50%;
 }
-.box button.turn:active {
+.box .eink-modal__turn svg {
+  width: 24px;
+  height: 24px;
+}
+.box .eink-modal__turn:active {
   background: var(--soft);
   color: var(--ink);
-}
-.box:focus {
-  outline: none;
-}
-.dlg.flip .box {
-  transform: rotate(180deg);
-}
-.box h2 {
-  margin: 0 0 12px;
-  font-size: 26px;
-  line-height: 1.1;
-}
-.box .turn + h2 {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  padding-right: 56px;
 }
 .box h3 {
   margin: 18px 0 6px;
@@ -476,34 +470,70 @@ button.sm {
   flex: 1 1 140px;
   width: auto;
 }
-.box label {
-  display: flex;
+/* Library form fields: finger-sized rows, labels as written, names next to their hexagon. */
+.eink-checkbox,
+.eink-radio-input {
+  position: relative;
+  min-height: 44px;
+  gap: 10px;
+}
+.eink-checkbox__box,
+.eink-radio-input__circle {
+  width: 26px;
+  height: 26px;
+}
+.eink-checkbox__check {
+  width: 20px;
+  height: 20px;
+  stroke-width: 3;
+}
+.eink-radio-input__dot {
+  width: 14px;
+  height: 14px;
+}
+.eink-label--form {
+  font-size: 16px;
+  text-transform: none;
+}
+.eink-radio-group {
+  gap: 0;
+  margin: 8px 0;
+}
+.eink-radio-group__items--horizontal {
+  gap: 0 18px;
+}
+.eink-input {
+  flex-direction: row;
   align-items: center;
   gap: 10px;
   margin: 8px 0;
-  font-size: 16px;
 }
-.box input[type="text"] {
-  font: inherit;
-  font-size: 16px;
-  padding: 8px;
-  border: 2px solid var(--ink);
-  border-radius: 6px;
-  background: var(--paper);
-  color: var(--ink);
-  flex: 1;
-}
-.box label.check {
-  align-items: flex-start;
-  line-height: 26px;
-}
-.box input[type="checkbox"],
-.box input[type="radio"] {
-  width: 26px;
-  height: 26px;
-  margin: 0;
+.eink-input__label {
   flex: none;
-  accent-color: var(--ink);
+  display: flex;
+  margin: 0;
+}
+.eink-input__control {
+  border-radius: 6px;
+}
+.eink-input__field {
+  padding: 0 10px;
+  font-weight: 400;
+  appearance: none;
+}
+/* Library table: columns as wide as their content needs. */
+.eink-table {
+  table-layout: auto;
+}
+.eink-table .eink-table-header-cell,
+.eink-table .eink-table-cell {
+  padding: 6px;
+  line-height: 1.3;
+}
+.eink-table .eink-table-header-cell {
+  font-size: 15px;
+  letter-spacing: 0;
+  text-transform: none;
 }
 .box fieldset {
   border: 0;
@@ -525,39 +555,38 @@ button.sm {
 .box a {
   color: var(--ink);
 }
-/* Tab row and panels of a dialog; the selected tab is inverted. */
-.tabs {
-  display: flex;
-  gap: 4px;
+/* Library tabs as folder tabs. On a low screen the panels shrink and scroll. */
+.box .eink-segmented {
+  flex: none;
+  border: 0;
   border-bottom: 2px solid var(--ink);
 }
-.box .tabs button {
+.eink-segmented__list {
+  gap: 4px;
+}
+.box .eink-segmented__item-wrapper {
+  border-right: 0;
+}
+.box .eink-segmented__item {
   padding: 6px 4px;
+  border: 2px solid var(--ink);
   border-bottom: 0;
   border-radius: 8px 8px 0 0;
 }
-.box .tabs button[aria-selected="true"] {
-  background: var(--ink);
-  color: var(--paper);
+.box .eink-tabs {
+  display: flex;
+  flex-direction: column;
 }
-/* All panels share one cell: it is as high as the largest, so switching tabs never
-   resizes the dialog. On a low screen the cell shrinks and each panel scrolls. */
-.box.list > .tab-panels {
-  flex: 0 1 auto;
+.box .eink-tabs__panels {
   min-height: 0;
-  display: grid;
-  grid-template: minmax(0, auto) / minmax(0, 1fr);
 }
-.tab-panels > * {
-  grid-area: 1 / 1;
+.box .eink-tabs__content {
   min-height: 0;
   overflow: auto;
+  border: 0;
   padding: 10px 6px;
 }
-.tab-panels > [aria-hidden="true"] {
-  visibility: hidden;
-}
-.tab-panels + .row {
+.box .eink-tabs + .row {
   margin-top: 0;
   padding-top: 14px;
   border-top: 2px solid var(--ink);
@@ -569,12 +598,12 @@ button.sm {
   gap: 10px 20px;
 }
 @media (max-width: 640px) {
-  .tabs {
-    gap: 2px;
+  .eink-table .eink-table-header-cell,
+  .eink-table .eink-table-cell {
+    padding: 6px 3px;
+    font-size: 13px;
   }
-  .box .tabs button {
-    flex: 1 1 auto;
-    width: auto;
+  .box .eink-segmented__item {
     padding: 6px 2px;
     font-size: 13px;
   }
@@ -586,51 +615,26 @@ button.sm {
   margin: 0;
   overflow-wrap: anywhere;
 }
-table {
-  border-collapse: collapse;
-  width: 100%;
-  font-size: 15px;
-}
-th,
-td {
-  border-bottom: 1px solid var(--ink);
-  padding: 6px 4px;
-  text-align: left;
-  vertical-align: top;
-}
-td.n,
-th.n {
+.eink-table .n {
   text-align: right;
   white-space: nowrap;
 }
 .scroll {
-  overflow-x: auto;
-}
-.stats svg {
-  vertical-align: middle;
+  overflow: auto;
 }
 /* Header and footer stay in place; only the .scroll area scrolls. */
-.box.list {
-  max-height: min(92dvh, 100%);
+.box.list .eink-modal__body {
   display: flex;
   flex-direction: column;
   overflow: hidden;
 }
-.box.list > * {
+.box.list .eink-modal__body > * {
   flex: none;
 }
-.box.list > .scroll {
+.box.list .eink-modal__body > .eink-tabs,
+.box.list .eink-modal__body > .scroll {
   flex: 0 1 auto;
   min-height: 0;
-  overflow: auto;
-}
-/* The line is a shadow because collapsed borders do not stick with the cell. */
-.box.list th {
-  position: sticky;
-  top: 0;
-  background: var(--paper);
-  border-bottom: 0;
-  box-shadow: inset 0 -1px 0 var(--ink);
 }
 .chip {
   flex: none;
@@ -678,7 +682,7 @@ button.play {
   min-height: 44px;
   padding: 0;
 }
-tr:has(.play) td {
+tr:has(.play) .eink-table-cell {
   vertical-align: middle;
 }
 /* Phones: room for the replay button beside long names. */

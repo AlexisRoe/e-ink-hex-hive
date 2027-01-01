@@ -1,3 +1,4 @@
+import { useStableCallback } from "e-ink-ui-lib";
 import { useEffect, useMemo, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { WHITE } from "@/engine/hive.constants";
@@ -12,7 +13,6 @@ import {
 import type { DialogKind } from "@/features/dialogs/dialog.types";
 import { applyBackup, type ImportChoice } from "@/features/transfer/apply-backup.utils";
 import type { Backup } from "@/features/transfer/backup.utils";
-import { useStableCallback } from "@/hooks/stable-callback.hook";
 import { type Game, gameOutcome, useGameStore } from "@/stores/game.store";
 import { useHistoryStore } from "@/stores/history.store";
 import { type SettingsData, useSettingsStore } from "@/stores/settings.store";

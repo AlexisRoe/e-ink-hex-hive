@@ -1,3 +1,4 @@
+import { Button } from "e-ink-ui-lib";
 import { BLACK, TURNS_PER_ROUND, WHITE } from "@/engine/hive.constants";
 import type { Outcome, Player } from "@/engine/hive.types";
 import { finishHow, type Game } from "@/stores/game.store";
@@ -41,37 +42,25 @@ export function MenuDialog({
   return (
     <Modal title="Menu" onClose={onClose}>
       <div className="row">
-        <button type="button" onClick={onNew}>
-          New game
-        </button>
-        <button type="button" onClick={onHistory}>
-          History
-        </button>
+        <Button.Outlined onClick={onNew}>New game</Button.Outlined>
+        <Button.Outlined onClick={onHistory}>History</Button.Outlined>
       </div>
       <div className="row">
-        <button type="button" onClick={onSettings}>
-          Settings
-        </button>
-        <button type="button" onClick={onRules}>
-          Rules
-        </button>
-        <button type="button" onClick={onTransfer}>
-          Export / import
-        </button>
+        <Button.Outlined onClick={onSettings}>Settings</Button.Outlined>
+        <Button.Outlined onClick={onRules}>Rules</Button.Outlined>
+        <Button.Outlined onClick={onTransfer}>Export / import</Button.Outlined>
       </div>
       {canResign && (
         <div className="row">
           {[WHITE, BLACK].map((player) => (
-            <button key={player} type="button" onClick={() => onResign(player)}>
+            <Button.Outlined key={player} onClick={() => onResign(player)}>
               {names[player]} resigns
-            </button>
+            </Button.Outlined>
           ))}
         </div>
       )}
       <div className="row">
-        <button type="button" className="pri" onClick={onClose}>
-          Back to game
-        </button>
+        <Button onClick={onClose}>Back to game</Button>
       </div>
     </Modal>
   );
@@ -83,12 +72,8 @@ export function ConfirmNewDialog({ onNew, onClose }: { onNew: () => void; onClos
     <Modal title="Start a new game?" onClose={onClose}>
       <p>The current game is not finished. It will be kept in the history as unfinished.</p>
       <div className="row">
-        <button type="button" className="pri" onClick={onNew}>
-          Start new game
-        </button>
-        <button type="button" onClick={onClose}>
-          Keep playing
-        </button>
+        <Button onClick={onNew}>Start new game</Button>
+        <Button.Outlined onClick={onClose}>Keep playing</Button.Outlined>
       </div>
     </Modal>
   );
@@ -129,18 +114,10 @@ export function GameOverDialog({
         Finished in <b>{plural(rounds, "round")}</b> ({plural(game.moves.length, "turn")}).
       </p>
       <div className="row">
-        <button type="button" className="pri" onClick={onNew}>
-          New game
-        </button>
-        <button type="button" onClick={onHistory}>
-          History
-        </button>
-        <button type="button" onClick={onReplay}>
-          Replay
-        </button>
-        <button type="button" onClick={onClose}>
-          Look at board
-        </button>
+        <Button onClick={onNew}>New game</Button>
+        <Button.Outlined onClick={onHistory}>History</Button.Outlined>
+        <Button.Outlined onClick={onReplay}>Replay</Button.Outlined>
+        <Button.Outlined onClick={onClose}>Look at board</Button.Outlined>
       </div>
     </Modal>
   );
@@ -158,12 +135,8 @@ export function ConfirmClearDialog({
     <Modal title="Clear all history?" onClose={onCancel}>
       <p>This removes every recorded game and the win counts.</p>
       <div className="row">
-        <button type="button" className="pri" onClick={onClear}>
-          Clear
-        </button>
-        <button type="button" onClick={onCancel}>
-          Cancel
-        </button>
+        <Button onClick={onClear}>Clear</Button>
+        <Button.Outlined onClick={onCancel}>Cancel</Button.Outlined>
       </div>
     </Modal>
   );

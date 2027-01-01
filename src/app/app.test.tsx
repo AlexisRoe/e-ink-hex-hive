@@ -190,10 +190,10 @@ describe("tools in the panels", () => {
   it("opens the menu facing the player who tapped it", () => {
     render(<App />);
     fireEvent.click(within(panel("Black")).getByRole("button", { name: "Menu" }));
-    expect(document.querySelector(".dlg")).toHaveClass("flip");
+    expect(screen.getByRole("dialog")).toHaveClass("eink-modal--flipped");
     fireEvent.click(button("Back to game"));
     fireEvent.click(tool("Menu"));
-    expect(document.querySelector(".dlg")).not.toHaveClass("flip");
+    expect(screen.getByRole("dialog")).not.toHaveClass("eink-modal--flipped");
   });
 
   it("offers Undo to both players once there is a move", () => {
@@ -207,7 +207,7 @@ describe("tools in the panels", () => {
   it("refreshes the screen", () => {
     render(<App />);
     fireEvent.click(tool("Refresh"));
-    expect(document.querySelector(".refresh.black")).toBeInTheDocument();
+    expect(document.querySelector(".eink-screen-refresh--black")).toBeInTheDocument();
   });
 });
 
@@ -284,7 +284,7 @@ describe("menus", () => {
     render(<App />);
     openMenu("Rules");
     fireEvent.click(button("Turn to the other player"));
-    expect(document.querySelector(".dlg")).toHaveClass("flip");
+    expect(screen.getByRole("dialog")).toHaveClass("eink-modal--flipped");
     fireEvent.keyDown(document, { key: "Escape" });
     expect(screen.queryByRole("dialog")).toBeNull();
   });

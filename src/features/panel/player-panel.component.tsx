@@ -1,3 +1,4 @@
+import { Button } from "e-ink-ui-lib";
 import { memo } from "react";
 import { TILE_NAMES, WHITE } from "@/engine/hive.constants";
 import type { Player, TileType } from "@/engine/hive.types";
@@ -103,11 +104,7 @@ export const PlayerPanel = memo(
             <span className="msg" aria-live="polite">
               {view.message}
             </span>
-            {view.canPass && (
-              <button type="button" onClick={onPass}>
-                Pass
-              </button>
-            )}
+            {view.canPass && <Button.Outlined onClick={onPass}>Pass</Button.Outlined>}
             <span className="info">
               {!view.canPass && view.queen && <span>{view.queen}</span>}
               {view.time && (

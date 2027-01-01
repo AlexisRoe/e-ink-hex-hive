@@ -19,9 +19,6 @@ export const BOARD_BACKGROUNDS = ["plain", "honeycomb", "dots", "meadow", "waves
 /** One of {@link BOARD_BACKGROUNDS}. */
 export type BoardBackground = (typeof BOARD_BACKGROUNDS)[number];
 
-/** How long the screen stays black, then white, during a refresh, in milliseconds. */
-export const REFRESH_FRAME_MS = 250;
-
 /** Shortest time between two redraws while panning or pinching, in milliseconds. */
 export const PAN_FRAME_MS = 120;
 

@@ -1,3 +1,4 @@
+import { ModalProvider, ScreenRefresh, useScreenRefresh, useStableCallback } from "e-ink-ui-lib";
 import { useMemo, useState } from "react";
 import { BLACK, WHITE } from "@/engine/hive.constants";
 import type { Player } from "@/engine/hive.types";
@@ -22,8 +23,6 @@ import { ReplayView } from "@/features/replay/replay-view.component";
 import type { Tool } from "@/features/toolbar/toolbar.component";
 import { TransferDialog } from "@/features/transfer/transfer-dialog.component";
 import { usePwaAutoUpdate } from "@/hooks/pwa-update.hook";
-import { useScreenRefresh } from "@/hooks/screen-refresh.hook";
-import { useStableCallback } from "@/hooks/stable-callback.hook";
 import { useThemeEffect } from "@/hooks/theme.hook";
 import { useViewport } from "@/hooks/viewport.hook";
 import { useHistoryStore } from "@/stores/history.store";
@@ -43,7 +42,10 @@ export function App() {
   const dialog = replay === null ? controller.dialog : null;
   const occupied = useMemo(() => Object.keys(position.board), [position.board]);
   const boardView = useBoardView(occupied, game.id, useViewport());
-  const screenRefresh = useScreenRefresh(position.turnsTaken, settings.autoRefresh);
+  const screenRefresh = useScreenRefresh({
+    step: position.turnsTaken,
+    every: settings.autoRefresh,
+  });
   const { peek } = controller;
   const peekStack = peek === null ? undefined : position.board[peek];
 
@@ -90,7 +92,7 @@ export function App() {
   );
 
   return (
-    <>
+    <ModalProvider>
       <main className="app" inert={replay !== null}>
         {panel(BLACK)}
         <div className="board-area">
@@ -188,9 +190,7 @@ export function App() {
           <TransferDialog onImport={controller.importBackup} onClose={closeDialog} />
         )}
       </DialogFlipContext.Provider>
-      {screenRefresh.frame && (
-        <div className={`refresh ${screenRefresh.frame}`} aria-hidden="true" />
-      )}
-    </>
+      <ScreenRefresh frame={screenRefresh.frame} />
+    </ModalProvider>
   );
 }

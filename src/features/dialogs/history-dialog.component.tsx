@@ -1,3 +1,4 @@
+import { Button, Checkbox, Table } from "e-ink-ui-lib";
 import { BLACK, TURNS_PER_ROUND, WHITE } from "@/engine/hive.constants";
 import { Chip } from "@/features/panel/icons.component";
 import { StepIcon } from "@/features/replay/step-icon.component";
@@ -43,38 +44,33 @@ export function HistoryDialog({
         <b>{plural(wins[WHITE], "win")}</b> · <Chip player={BLACK} /> Black:{" "}
         <b>{plural(wins[BLACK], "win")}</b> · <b>{plural(draws, "draw")}</b>
       </p>
-      <label className="check">
-        <input
-          type="checkbox"
-          checked={showAll}
-          onChange={(event) => onShowAll(event.target.checked)}
-        />
+      <Checkbox checked={showAll} onChange={onShowAll}>
         Show all games
-      </label>
+      </Checkbox>
       {visible.length ? (
         <div className="scroll">
-          <table>
-            <thead>
-              <tr>
-                <th className="n">#</th>
-                <th>Ended</th>
-                <th>White vs Black</th>
-                <th>Result</th>
-                <th className="n rounds">Rounds</th>
-                <th className="n">Replay</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table stickyHeader wrap>
+            <Table.Head>
+              <Table.HeaderCell className="n">#</Table.HeaderCell>
+              <Table.HeaderCell>Ended</Table.HeaderCell>
+              <Table.HeaderCell>White vs Black</Table.HeaderCell>
+              <Table.HeaderCell>Result</Table.HeaderCell>
+              <Table.HeaderCell className="n rounds">Rounds</Table.HeaderCell>
+              <Table.HeaderCell className="n">Replay</Table.HeaderCell>
+            </Table.Head>
+            <Table.Body>
               {[...visible].reverse().map((entry) => (
-                <tr key={entry.n}>
-                  <td className="n">{entry.n}</td>
-                  <td>{formatEnded(entry.end)}</td>
-                  <td>
+                <Table.Row key={entry.n} selectable={false}>
+                  <Table.Cell className="n">{entry.n}</Table.Cell>
+                  <Table.Cell>{formatEnded(entry.end)}</Table.Cell>
+                  <Table.Cell>
                     {entry.names[WHITE]} vs {entry.names[BLACK]}
-                  </td>
-                  <td>{historyResultText(entry)}</td>
-                  <td className="n rounds">{Math.ceil(entry.turns / TURNS_PER_ROUND)}</td>
-                  <td className="n">
+                  </Table.Cell>
+                  <Table.Cell>{historyResultText(entry)}</Table.Cell>
+                  <Table.Cell className="n rounds">
+                    {Math.ceil(entry.turns / TURNS_PER_ROUND)}
+                  </Table.Cell>
+                  <Table.Cell className="n">
                     {entry.moves && (
                       <button
                         type="button"
@@ -85,11 +81,11 @@ export function HistoryDialog({
                         <StepIcon step="forward" />
                       </button>
                     )}
-                  </td>
-                </tr>
+                  </Table.Cell>
+                </Table.Row>
               ))}
-            </tbody>
-          </table>
+            </Table.Body>
+          </Table>
         </div>
       ) : (
         <p>
@@ -99,13 +95,11 @@ export function HistoryDialog({
         </p>
       )}
       <div className="row">
-        <button type="button" className="pri" onClick={onClose}>
-          Close
-        </button>
+        <Button onClick={onClose}>Close</Button>
         {entries.length > 0 && (
-          <button type="button" className="sm" onClick={onAskClear}>
+          <Button.Outlined size="sm" onClick={onAskClear}>
             Clear history
-          </button>
+          </Button.Outlined>
         )}
       </div>
     </Modal>

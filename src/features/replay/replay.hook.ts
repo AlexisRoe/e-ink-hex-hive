@@ -1,7 +1,7 @@
+import { useStableCallback } from "e-ink-ui-lib";
 import { useEffect, useMemo, useState } from "react";
 import type { Position, Space } from "@/engine/hive.types";
 import { heightAt } from "@/engine/position.utils";
-import { useStableCallback } from "@/hooks/stable-callback.hook";
 import { type ReplayGame, replayPositions, usedSpaces } from "./replay.utils";
 
 /** Ways to move through a replay. */

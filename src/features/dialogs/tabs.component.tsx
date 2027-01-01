@@ -1,5 +1,5 @@
-import { type ReactNode, useId } from "react";
-import { useTabs } from "./tabs.hook";
+import { Tabs as UiTabs } from "e-ink-ui-lib";
+import type { ReactNode } from "react";
 
 /** One tab with its content. */
 export interface Tab {
@@ -19,52 +19,20 @@ interface TabsProps {
   tabs: readonly Tab[];
 }
 
-/**
- * Tab row with one visible panel. All panels stay rendered in the same place, so
- * the area is always as high as the largest one and switching never resizes it.
- */
+/** Tab row with one visible panel, always as high as the largest one. */
 export function Tabs({ label, tabs }: TabsProps) {
-  const baseId = useId();
-  const { selected, select, listRef, onKeyDown } = useTabs(tabs.length);
-
   return (
-    <>
-      <div
-        className="tabs"
-        role="tablist"
-        aria-label={label}
-        tabIndex={-1}
-        ref={listRef}
-        onKeyDown={onKeyDown}
-      >
-        {tabs.map((tab, index) => (
-          <button
-            key={tab.id}
-            type="button"
-            role="tab"
-            id={`${baseId}-tab-${tab.id}`}
-            aria-controls={`${baseId}-panel-${tab.id}`}
-            aria-selected={index === selected}
-            tabIndex={index === selected ? 0 : -1}
-            onClick={() => select(index)}
-          >
-            {tab.title}
-          </button>
-        ))}
-      </div>
-      <div className="tab-panels">
-        {tabs.map((tab, index) => (
-          <div
-            key={tab.id}
-            role="tabpanel"
-            id={`${baseId}-panel-${tab.id}`}
-            aria-labelledby={`${baseId}-tab-${tab.id}`}
-            aria-hidden={index !== selected}
-          >
-            {tab.content}
-          </div>
-        ))}
-      </div>
-    </>
+    <UiTabs keepMounted label={label}>
+      {tabs.map(({ id, title }) => (
+        <UiTabs.Item key={id} id={id}>
+          {title}
+        </UiTabs.Item>
+      ))}
+      {tabs.map(({ id, content }) => (
+        <UiTabs.Content key={id} id={id}>
+          {content}
+        </UiTabs.Content>
+      ))}
+    </UiTabs>
   );
 }

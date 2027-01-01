@@ -1,3 +1,4 @@
+import { Button, Checkbox } from "e-ink-ui-lib";
 import { type ChangeEvent, useRef } from "react";
 import { BLACK, WHITE } from "@/engine/hive.constants";
 import { Modal } from "@/features/dialogs/modal.component";
@@ -28,19 +29,15 @@ function ImportSummary({ pending, onChoose, onConfirm, onCancel }: ImportSummary
 
   /** Checkbox of one part with a line that says what happens. */
   const part = (key: keyof ImportChoice, title: string, effect: string, isUseful = true) => (
-    <label className="check">
-      <input
-        type="checkbox"
-        checked={choice[key]}
-        disabled={!isUseful}
-        onChange={(event) => onChoose({ [key]: event.target.checked })}
-      />
-      <span>
-        <b>{title}</b>
-        {effect && <br />}
-        {effect}
-      </span>
-    </label>
+    <Checkbox
+      checked={choice[key]}
+      disabled={!isUseful}
+      onChange={(isChosen) => onChoose({ [key]: isChosen })}
+    >
+      <b>{title}</b>
+      {effect && <br />}
+      {effect}
+    </Checkbox>
   );
 
   return (
@@ -61,17 +58,10 @@ function ImportSummary({ pending, onChoose, onConfirm, onCancel }: ImportSummary
         )}
       {settings && part("settings", "Settings", "Replaces the settings on this device.")}
       <div className="row">
-        <button
-          type="button"
-          className="pri"
-          disabled={!choice.history && !choice.game && !choice.settings}
-          onClick={onConfirm}
-        >
+        <Button disabled={!choice.history && !choice.game && !choice.settings} onClick={onConfirm}>
           Import
-        </button>
-        <button type="button" onClick={onCancel}>
-          Cancel
-        </button>
+        </Button>
+        <Button.Outlined onClick={onCancel}>Cancel</Button.Outlined>
       </div>
     </>
   );
@@ -130,22 +120,14 @@ export function TransferDialog({ onImport, onClose }: TransferDialogProps) {
         onChange={onFile}
       />
       <div className="row">
-        <button type="button" onClick={transfer.download}>
-          Export
-        </button>
+        <Button.Outlined onClick={transfer.download}>Export</Button.Outlined>
         {transfer.canShare && (
-          <button type="button" onClick={transfer.share}>
-            Share export
-          </button>
+          <Button.Outlined onClick={transfer.share}>Share export</Button.Outlined>
         )}
-        <button type="button" onClick={() => inputRef.current?.click()}>
-          Import
-        </button>
+        <Button.Outlined onClick={() => inputRef.current?.click()}>Import</Button.Outlined>
       </div>
       <div className="row">
-        <button type="button" className="pri" onClick={onClose}>
-          Close
-        </button>
+        <Button onClick={onClose}>Close</Button>
       </div>
     </Modal>
   );

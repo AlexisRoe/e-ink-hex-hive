@@ -1,3 +1,4 @@
+import { Button } from "e-ink-ui-lib";
 import { TILE_NAMES, WHITE } from "@/engine/hive.constants";
 import type { Tile } from "@/engine/hive.types";
 import { TileIcon } from "@/features/tiles/tile.component";
@@ -32,9 +33,9 @@ export function StackPeek({ stack, atBottom, flip, onClose }: StackPeekProps) {
             </li>
           ))}
       </ol>
-      <button type="button" onClick={onClose}>
+      <Button.Outlined fullWidth onClick={onClose}>
         Close
-      </button>
+      </Button.Outlined>
     </section>
   );
 }

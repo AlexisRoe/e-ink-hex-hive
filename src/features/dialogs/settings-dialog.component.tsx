@@ -1,3 +1,4 @@
+import { Button, Input } from "e-ink-ui-lib";
 import { useState } from "react";
 import {
   AUTO_REFRESH_TURNS,
@@ -15,15 +16,8 @@ import { DEFAULT_NAMES, type SettingsData, type Theme } from "@/stores/settings.
 import { formatBuildTime, isSha, SHORT_SHA_LENGTH } from "./build-info.utils";
 import { ExpansionOptions } from "./expansion-options.component";
 import { Modal } from "./modal.component";
+import { RadioGroup, type RadioOption } from "./radio-group.component";
 import { type Tab, Tabs } from "./tabs.component";
-
-/** One option of a {@link RadioGroup}. */
-interface RadioOption<Value> {
-  /** Value the option stands for. */
-  value: Value;
-  /** Text next to the button. */
-  label: string;
-}
 
 /** Theme choices. */
 const THEME_OPTIONS: readonly RadioOption<Theme>[] = [
@@ -103,50 +97,6 @@ export function AboutInfo({ info }: { info: BuildInfo }) {
   );
 }
 
-/** Props of {@link RadioGroup}. */
-interface RadioGroupProps<Value> {
-  /** Name shared by the radio buttons. */
-  name: string;
-  /** Text in front of the options. */
-  legend: string;
-  /** The options in display order. */
-  options: readonly RadioOption<Value>[];
-  /** Chosen value. */
-  value: Value;
-  /** Called with the newly chosen value. */
-  onChange: (value: Value) => void;
-  /** Puts the legend on its own line above the options. */
-  stacked?: boolean;
-}
-
-/** Radio buttons for one choice out of a few. */
-function RadioGroup<Value extends string | number>({
-  name,
-  legend,
-  options,
-  value,
-  onChange,
-  stacked = false,
-}: RadioGroupProps<Value>) {
-  return (
-    <fieldset className={stacked ? "stacked" : undefined}>
-      <legend>{legend}</legend>
-      {options.map((option) => (
-        <label key={option.value}>
-          <input
-            type="radio"
-            name={name}
-            value={option.value}
-            checked={value === option.value}
-            onChange={() => onChange(option.value)}
-          />{" "}
-          {option.label}
-        </label>
-      ))}
-    </fieldset>
-  );
-}
-
 /** Player names, seating, display and build information, grouped into tabs. */
 export function SettingsDialog({
   settings,
@@ -188,16 +138,15 @@ export function SettingsDialog({
 
   /** The name input of one player. */
   const nameField = (player: Player, label: string) => (
-    <label>
+    <Input
+      maxLength={NAME_MAX_LENGTH}
+      value={form.names[player]}
+      onChange={(name) => editName(player, name)}
+      useClear={false}
+      aria-label={label}
+    >
       <Chip player={player} />
-      <input
-        type="text"
-        maxLength={NAME_MAX_LENGTH}
-        value={form.names[player]}
-        onChange={(event) => editName(player, event.target.value)}
-        aria-label={label}
-      />
-    </label>
+    </Input>
   );
 
   const tabs: readonly Tab[] = [
@@ -209,12 +158,10 @@ export function SettingsDialog({
           {nameField(WHITE, "White player name")}
           {nameField(BLACK, "Black player name")}
           <RadioGroup
-            name="seating"
             legend="Seating"
             options={SEATING_OPTIONS}
             value={form.flip ? "opposite" : "same"}
             onChange={(seating) => edit({ flip: seating === "opposite" })}
-            stacked
           />
         </>
       ),
@@ -229,12 +176,10 @@ export function SettingsDialog({
             onChange={(expansions) => edit({ expansions })}
           />
           <RadioGroup
-            name="clock"
             legend="Chess clock, time per player"
             options={CLOCK_OPTIONS}
             value={form.clockMinutes}
             onChange={(clockMinutes) => edit({ clockMinutes })}
-            stacked
           />
           <p>Changes apply from the next game. A running game keeps its tiles and clock.</p>
         </>
@@ -246,28 +191,22 @@ export function SettingsDialog({
       content: (
         <>
           <RadioGroup
-            name="theme"
             legend="Theme"
             options={THEME_OPTIONS}
             value={form.theme}
             onChange={(theme) => edit({ theme })}
-            stacked
           />
           <RadioGroup
-            name="background"
             legend="Board background"
             options={BACKGROUND_OPTIONS}
             value={form.background}
             onChange={(background) => edit({ background })}
-            stacked
           />
           <RadioGroup
-            name="auto-refresh"
             legend="Automatic refresh (clears ghost images)"
             options={REFRESH_OPTIONS}
             value={form.autoRefresh}
             onChange={(autoRefresh) => edit({ autoRefresh })}
-            stacked
           />
         </>
       ),
@@ -279,12 +218,8 @@ export function SettingsDialog({
     <Modal title="Settings" onClose={onClose} list>
       <Tabs label="Settings groups" tabs={tabs} />
       <div className="row">
-        <button type="button" className="pri" onClick={save}>
-          Save
-        </button>
-        <button type="button" onClick={onClose}>
-          Cancel
-        </button>
+        <Button onClick={save}>Save</Button>
+        <Button.Outlined onClick={onClose}>Cancel</Button.Outlined>
       </div>
     </Modal>
   );
