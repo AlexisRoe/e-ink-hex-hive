@@ -3,55 +3,18 @@
 // server, reloads and plays on. Then it puts a newer build online and waits until the
 // app has switched to it by itself, with the running game. Usage: npm run build && npm run verify:offline
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync } from "node:fs";
-import { createServer } from "node:http";
+import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { extname, join, normalize } from "node:path";
+import { join } from "node:path";
 import { sleep, startChrome, waitFor } from "./chrome.mjs";
+import { createStaticServer } from "./static-server.mjs";
 
 const DIST = join(import.meta.dirname, "../dist");
-const CONTENT_TYPES = {
-  ".html": "text/html",
-  ".js": "text/javascript",
-  ".css": "text/css",
-  ".png": "image/png",
-  ".ico": "image/x-icon",
-  ".woff2": "font/woff2",
-  ".webmanifest": "application/manifest+json",
-};
-
-/** The headers Cloudflare sends with every file (first block of public/_headers). */
-const HEADERS = Object.fromEntries(
-  readFileSync(join(DIST, "_headers"), "utf8")
-    .split("\n\n")[0]
-    .split("\n")
-    .slice(1)
-    .filter((line) => line.includes(":"))
-    .map((line) => [
-      line.slice(0, line.indexOf(":")).trim(),
-      line.slice(line.indexOf(":") + 1).trim(),
-    ])
-    .filter(([name]) => name !== "Strict-Transport-Security"),
-);
 
 /** Directory being served; changes when a new version goes online. */
 let served = DIST;
 
-const server = createServer((request, response) => {
-  const path = normalize(new URL(request.url, "http://localhost").pathname);
-  const file = path === "/" ? "/index.html" : path;
-
-  try {
-    const body = readFileSync(join(served, file));
-    response.writeHead(200, {
-      ...HEADERS,
-      "Content-Type": CONTENT_TYPES[extname(file)] ?? "text/plain",
-    });
-    response.end(body);
-  } catch {
-    response.writeHead(404).end();
-  }
-});
+const server = createStaticServer(() => served);
 
 /** Stops with an error unless `actual` is `expected`. */
 function check(what, actual, expected) {

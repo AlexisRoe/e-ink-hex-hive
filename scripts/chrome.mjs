@@ -58,8 +58,8 @@ function tapInPage(space) {
   board.dispatchEvent(new PointerEvent("pointerup", at));
 }
 
-/** Starts Chrome on a free port and returns functions to control its page. */
-export async function startChrome() {
+/** Starts Chrome on a free port, with `extraArgs`, and returns functions to control its page. */
+export async function startChrome(extraArgs = []) {
   const profile = mkdtempSync(join(tmpdir(), "hive-chrome-"));
   const chrome = spawn(
     CHROME,
@@ -69,6 +69,7 @@ export async function startChrome() {
       `--user-data-dir=${profile}`,
       "--no-first-run",
       "--hide-scrollbars",
+      ...extraArgs,
       "about:blank",
     ],
     { stdio: "ignore" },

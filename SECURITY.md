@@ -14,7 +14,7 @@ Please report vulnerabilities privately via GitHub Security Advisories on this r
 
 ## Automated checks
 
-GitHub Actions are pinned to commit SHAs and run with read-only permissions. Only the release job can write, and only to create a release. All checks are required before a merge into `main` ([ADR 0012](docs/decisions/0012-required-checks-and-releases.md)).
+GitHub Actions are pinned to commit SHAs and run with read-only permissions. Only the release job can write, and only to create a release. All checks except Deployment, which runs afterwards, are required before a merge into `main` ([ADR 0012](docs/decisions/0012-required-checks-and-releases.md)). Git hooks scan for secrets before each commit.
 
 | Workflow | What it checks |
 | --- | --- |
@@ -23,3 +23,4 @@ GitHub Actions are pinned to commit SHAs and run with read-only permissions. Onl
 | Lint | Biome and the TypeScript type check |
 | Test | Vitest with coverage thresholds |
 | Build | Production build, and the offline check in Chrome |
+| Deployment | After each push to `main`: the public site runs the commit, sends the security headers and works offline ([ADR 0015](docs/decisions/0015-check-after-deployment.md)) |

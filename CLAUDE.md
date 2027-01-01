@@ -10,10 +10,11 @@ Offline-first PWA: the board game Hive for two players on one e-ink tablet, live
 - `npm test` / `npm run test:watch` / `npm run coverage`; single file: `npx vitest run path/to/file.test.ts`
 - `npm run typecheck`, `npm run lint`, `npm run lint:fix`, `npm run format`
 - `npm run verify:offline` — plays the build in Chrome with the server stopped (needs `npm run build`)
+- `npm run verify:deployment -- <url> <commit>` — checks a deployed site: version, headers, offline start (ADR 0015)
 - `npm run screenshots` — README screenshots from a running `npm run preview` (needs Chrome, ADR 0011)
 - `npm run security` — npm audit + signature check
 - `npm run check` — lint + typecheck + coverage + build. Run it and `verify:offline` before considering any change done.
-Use `npm ci` to install. Node version: `.nvmrc` (`nvm use`).
+Use `npm ci` to install, then once per clone and worktree `npm run prepare` for the git hooks (needs `gitleaks`; lifecycle scripts are off). Node version: `.nvmrc` (`nvm use`).
 
 ## Architecture
 - `src/engine/` pure rules (ADR 0006); `src/stores/` game, history, settings; `src/storage/` validated localStorage (ADR 0005); `src/features/` board, tiles, panel, toolbar, dialogs; `src/app/` composition.
@@ -43,5 +44,6 @@ Suffix states the purpose: `*.component.tsx`, `*.hook.ts`, `*.store.ts`, `*.util
 - Pin exact dependency versions and action SHAs; justify new dependencies in an ADR. Never commit secrets.
 
 ## Git and releases
+- Commit messages follow Conventional Commits. The hooks in `.husky/` check message, secrets and lint (ADR 0012); never skip them.
 - Feature branches and pull requests into `main`; all checks are required (ADR 0012). Renaming a CI job means updating the ruleset.
-- Release: bump `package.json`, update `CHANGELOG.md`, write `docs/releases/vX.Y.Z.md`, merge, then tag the commit on `main` with `vX.Y.Z` and push the tag. The Release workflow publishes the document.
+- Release: bump `package.json`, update `CHANGELOG.md`, write `docs/releases/vX.Y.Z.md`, merge, wait for the Deployment workflow to pass (ADR 0015), then tag the commit on `main` with `vX.Y.Z` and push the tag. The Release workflow publishes the document.

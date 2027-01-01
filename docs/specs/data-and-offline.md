@@ -20,3 +20,5 @@ Loading never fails: an unreadable game becomes a new one, a move list is kept u
 4. A new version installs by itself as soon as there is a connection, without losing a game.
 
 `npm run verify:offline` checks this in Chrome: start, font, saved game and playing on with the server switched off, then the update to a newer build with the running game.
+
+`/version.json` names the version, commit and build time that is online. It is never cached. `npm run verify:deployment` uses it to check the public site (ADR 0015).

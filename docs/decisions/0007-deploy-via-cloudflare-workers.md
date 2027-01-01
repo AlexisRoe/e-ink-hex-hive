@@ -13,4 +13,4 @@ The app is a set of static files and needs HTTPS and security headers. Installed
 - No Cloudflare credentials in GitHub; GitHub Actions never deploy.
 
 ## Consequences
-Whatever is merged goes live, so the required checks are the quality gate (ADR 0012). Changing the domain would orphan installed apps and saved games.
+Whatever is merged goes live, so the required checks are the quality gate (ADR 0012). The Deployment workflow checks the public site afterwards (ADR 0015). Changing the domain would orphan installed apps and saved games.

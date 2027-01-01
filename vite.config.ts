@@ -3,7 +3,7 @@ import { execSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 
 const isTest = process.env.VITEST === "true";
@@ -33,12 +33,30 @@ const buildInfo = {
   repository: pkg.repository.url.replace(/^git\+/, "").replace(/\.git$/, ""),
 };
 
+/** Writes version.json, so that the running version can be read without a browser. */
+function versionFile(): Plugin {
+  const { version, commit, builtAt } = buildInfo;
+
+  return {
+    name: "version-file",
+    apply: "build",
+    generateBundle() {
+      this.emitFile({
+        type: "asset",
+        fileName: "version.json",
+        source: `${JSON.stringify({ version, commit, builtAt }, null, 2)}\n`,
+      });
+    },
+  };
+}
+
 export default defineConfig({
   define: {
     __BUILD_INFO__: JSON.stringify(buildInfo),
   },
   plugins: [
     react(),
+    versionFile(),
     VitePWA({
       registerType: "autoUpdate",
       injectRegister: false,
@@ -71,8 +89,10 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // Without json: version.json must always come from the network.
         globPatterns: ["**/*.{js,css,html,ico,png,woff2}"],
         navigateFallback: "/index.html",
+        navigateFallbackDenylist: [/^\/version\.json$/],
         cleanupOutdatedCaches: true,
         inlineWorkboxRuntime: true,
         skipWaiting: true,
