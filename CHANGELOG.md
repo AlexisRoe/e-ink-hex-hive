@@ -2,6 +2,14 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - 2027-01-01
+
+### Changed
+
+- Development and builds use Node.js 26 and TypeScript 7.
+- Updated e-ink-ui-lib to 1.8.1, zustand to 5.1.1, the font package to 6.0.0 and the build tools.
+- The browser checks give Chrome up to a minute to start on a busy CI machine.
+
 ## [1.0.0] - 2027-01-01
 
 ### Added
