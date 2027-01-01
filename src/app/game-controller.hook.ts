@@ -3,7 +3,12 @@ import { useShallow } from "zustand/react/shallow";
 import { WHITE } from "@/engine/hive.constants";
 import type { Move, Outcome, Player, Position, Space, TileType } from "@/engine/hive.types";
 import { heightAt, opponent } from "@/engine/position.utils";
-import { decideTap, type Selection, selectionTargets } from "@/features/board/board-tap.utils";
+import {
+  decideTap,
+  type Selection,
+  selectionTakeable,
+  selectionTargets,
+} from "@/features/board/board-tap.utils";
 import type { DialogKind } from "@/features/dialogs/dialog.types";
 import { useStableCallback } from "@/hooks/stable-callback.hook";
 import { type Game, gameOutcome, useGameStore } from "@/stores/game.store";
@@ -34,6 +39,8 @@ export interface GameController extends Interaction {
   outcome: Outcome | null;
   /** Spaces the selected tile can go to. */
   targets: readonly Space[];
+  /** Tiles the selected pillbug can take. */
+  takeable: readonly Space[];
   /** There is something to take back. */
   canUndo: boolean;
   /** Open dialog, or null. */
@@ -84,6 +91,7 @@ export function useGameController(): GameController {
   const outcome = gameOutcome({ game, position });
   const { selection } = interaction;
   const targets = useMemo(() => selectionTargets(position, selection), [position, selection]);
+  const takeable = useMemo(() => selectionTakeable(position, selection), [position, selection]);
 
   useChessClock(dialog !== null);
 
@@ -142,6 +150,7 @@ export function useGameController(): GameController {
     outcome,
     ...interaction,
     targets,
+    takeable,
     canUndo: game.moves.length > 0,
     dialog,
     dialogPlayer,
@@ -174,6 +183,7 @@ export function useGameController(): GameController {
     saveSettings: (data) => {
       useSettingsStore.getState().save(data);
 
+      // Clock and expansion tiles of a game are fixed, but an empty one can simply start again.
       if (game.moves.length === 0) actions.startNew();
       else actions.renamePlayers(data.names);
 

@@ -1,21 +1,7 @@
-import type { Move } from "./hive.types";
-import { allMoves, isLegal, mustPass, replayMoves } from "./moves.utils";
-import { applyMove, initialPosition, isConnected, outcomeOf } from "./position.utils";
-
-const GAMES = 150;
-const MAX_TURNS = 200;
-const ALL_TILES = 22;
-
-/** Small deterministic generator, so a failure can be repeated. */
-function seededRandom(seed: number): () => number {
-  let state = seed;
-
-  return () => {
-    state = (state * 48271) % 2147483647;
-
-    return state / 2147483647;
-  };
-}
+import { BATCH_SEEDS, BATCH_TIMEOUT_MS, checkRandomGames } from "@/test/random-games.utils";
+import { NO_EXPANSIONS } from "./hive.constants";
+import { allMoves } from "./moves.utils";
+import { applyMove, initialPosition, outcomeOf } from "./position.utils";
 
 it("N2 applying a move never changes the given position", () => {
   let position = initialPosition();
@@ -31,37 +17,8 @@ it("N2 applying a move never changes the given position", () => {
   }
 });
 
-it("N3 random games keep every invariant and can be replayed", { timeout: 60_000 }, () => {
-  const random = seededRandom(1);
-
-  for (let game = 0; game < GAMES; game++) {
-    let position = initialPosition();
-    const played: Move[] = [];
-
-    for (let i = 0; i < MAX_TURNS && outcomeOf(position) === null; i++) {
-      const moves = allMoves(position);
-      const move = moves[Math.floor(random() * moves.length)] ?? (["x"] as const);
-
-      if (mustPass(position) !== (moves.length === 0) || !isLegal(position, move)) {
-        expect.unreachable("legality checks disagree");
-      }
-
-      position = applyMove(position, move);
-      played.push(move);
-
-      const stacks = Object.values(position.board);
-      const inPlay = stacks.reduce((sum, stack) => sum + stack.length, 0);
-      const inHand = position.reserves.flatMap((reserve) => Object.values(reserve));
-      const isSound =
-        isConnected(position.board) &&
-        stacks.every((stack) => stack.slice(1).every(([, type]) => type === "B")) &&
-        inHand.every((count) => count >= 0) &&
-        inPlay + inHand.reduce((sum, count) => sum + count, 0) === ALL_TILES &&
-        (position.turnsTaken < 8 || position.reserves.every((reserve) => reserve.Q === 0));
-
-      if (!isSound) expect.unreachable(`invariant broken after ${JSON.stringify(played)}`);
-    }
-
-    if (game % 10 === 0) expect(replayMoves(played)).toEqual({ position, moves: played });
-  }
-});
+it.each(BATCH_SEEDS)(
+  "N3 random games keep every invariant and can be replayed (seed %i)",
+  { timeout: BATCH_TIMEOUT_MS },
+  (seed) => checkRandomGames(seed, { expansions: NO_EXPANSIONS, tiles: 22, climbers: "B" }),
+);

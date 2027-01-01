@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { CLOCK_STEP_MS, HOLD_MS, MINUTE_MS } from "@/config/app.config";
+import type { Move } from "@/engine/hive.types";
 import { type Point, spaceCenter } from "@/features/board/board-view.utils";
 import { useSettingsStore } from "@/stores/settings.store";
 import { gameState, loadGame, OPENING, SAMPLE_GAMES } from "@/test/game.utils";
@@ -334,6 +335,82 @@ describe("chess clock", () => {
     expect(within(panel("White")).getByRole("timer")).toHaveTextContent("1 min");
     passTime(CLOCK_STEP_MS);
     expect(within(panel("White")).getByRole("timer")).toHaveTextContent("50 s");
+  });
+});
+
+describe("expansion tiles", () => {
+  const ALL = { M: true, L: true, P: true };
+  /** White: pillbug, queen, mosquito, beetle; the mosquito touches all the others. */
+  const PILLBUG_GAME: readonly Move[] = [
+    ["p", "P", "0,0"],
+    ["p", "Q", "1,0"],
+    ["p", "Q", "-1,0"],
+    ["p", "M", "2,0"],
+    ["p", "M", "-1,1"],
+    ["p", "L", "3,0"],
+    ["p", "B", "-2,1"],
+    ["p", "A", "3,-1"],
+  ];
+  const takeable = () =>
+    [...document.querySelectorAll("[data-takeable]")].map((element) =>
+      element.getAttribute("data-takeable"),
+    );
+
+  it("are off at first and apply from the next game", () => {
+    loadGame(OPENING);
+    render(<App />);
+    expect(within(panel("White")).queryByRole("button", { name: /Pillbug/ })).toBeNull();
+    fireEvent.click(tool("Menu"));
+    fireEvent.click(button("Settings"));
+    expect(screen.getByLabelText("Ladybug")).not.toBeChecked();
+    fireEvent.click(screen.getByLabelText("Pillbug"));
+    fireEvent.click(button("Save"));
+    expect(gameState().game).toMatchObject({ moves: OPENING, expansions: { P: false } });
+    act(() => gameState().startNew());
+    expect(tray("White", /Pillbug, 1 left/)).toBeEnabled();
+    expect(within(panel("White")).queryByRole("button", { name: /Ladybug/ })).toBeNull();
+  });
+
+  it("apply at once while no tile is placed", () => {
+    render(<App />);
+    fireEvent.click(tool("Menu"));
+    fireEvent.click(button("Settings"));
+    fireEvent.click(screen.getByLabelText("Mosquito"));
+    fireEvent.click(button("Save"));
+    expect(tray("White", /Mosquito, 1 left/)).toBeEnabled();
+  });
+
+  it("the pillbug takes a marked tile and puts it down", () => {
+    loadGame(PILLBUG_GAME, { expansions: ALL });
+    render(<App />);
+    tap("0,0");
+    expect(takeable().sort()).toEqual(["-1,0", "-1,1"]);
+    expect(targets()).toEqual([]);
+    expect(panel("White")).toHaveTextContent("Tap arrows to take a tile");
+    tap("1,0");
+    expect(panel("White")).toHaveTextContent("Taking this tile would split the hive");
+    expect(takeable()).toHaveLength(2);
+    tap("-1,0");
+    expect(panel("White")).toHaveTextContent("Tap a dashed space to put it down");
+    expect(takeable()).toEqual([]);
+    tap("0,0");
+    expect(takeable()).toHaveLength(2);
+    tap("-1,0");
+    tap("0,-1");
+    expect(gameState().game.moves.at(-1)).toEqual(["m", "-1,0", "0,-1"]);
+  });
+
+  it("one tap on a tile with both marks takes it, a second one climbs onto it", () => {
+    loadGame(PILLBUG_GAME, { expansions: ALL });
+    render(<App />);
+    tap("-1,1");
+    expect(takeable()).toContain("-2,1");
+    expect(targets()).toContain("-2,1");
+    tap("-2,1");
+    expect(gameState().game.moves).toHaveLength(8);
+    expect(panel("White")).toHaveTextContent("or the tile again to climb");
+    tap("-2,1");
+    expect(gameState().game.moves.at(-1)).toEqual(["m", "-1,1", "-2,1"]);
   });
 });
 

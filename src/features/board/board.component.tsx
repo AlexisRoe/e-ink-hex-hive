@@ -7,7 +7,7 @@ import { RING_RADIUS, TARGET_RADIUS } from "@/features/tiles/tile.constants";
 import { INK, MARK, TILE_BLACK, TILE_WHITE } from "@/styles/theme.constants";
 import { BoardBackdrop, Clearing } from "./board-background.component";
 import { useBoardGestures } from "./board-gestures.hook";
-import { atSpace, BoardTiles, StackBadges } from "./board-tiles.component";
+import { atSpace, BoardTiles, StackBadges, TakeMarks } from "./board-tiles.component";
 import type { View } from "./board-view.utils";
 
 /** Props of {@link Board}. */
@@ -22,6 +22,8 @@ interface BoardProps {
   selected: Space | null;
   /** Spaces the selected tile can go to. */
   targets: readonly Space[];
+  /** Tiles the selected pillbug can take. */
+  takeable: readonly Space[];
   /** Draw Black's tiles upside down. */
   flipBlack: boolean;
   /** Pattern behind the hive. */
@@ -59,6 +61,7 @@ export function Board({
   position,
   selected,
   targets,
+  takeable,
   flipBlack,
   background,
   onView,
@@ -81,6 +84,7 @@ export function Board({
           <Target key={space} position={position} space={space} />
         ))}
         <StackBadges board={position.board} />
+        <TakeMarks spaces={takeable} />
       </g>
     </svg>
   );

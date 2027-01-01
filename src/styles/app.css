@@ -181,7 +181,8 @@ button.sm {
 }
 .tray {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   gap: 6px;
 }
 .tray button {
@@ -336,6 +337,18 @@ button.sm {
   .tray button {
     height: 68px;
   }
+  /* With expansion tiles: two rows of up to four. */
+  .tray.many {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+  }
+  .tray.many button {
+    height: 52px;
+  }
+  .tray.many .tile-icon {
+    height: 44px;
+  }
 }
 /* Low landscape screens: one slim row per player. */
 @media (max-height: 620px) and (min-width: 601px) {
@@ -366,6 +379,27 @@ button.sm {
   }
   .tray .tile-icon {
     height: 42px;
+  }
+  /* With expansion tiles: the insect moves to the corner away from a smaller number. */
+  .tray.many {
+    flex: 2.2;
+  }
+  .panel:has(.many) .status {
+    font-size: 14px;
+  }
+  .tray.many button {
+    align-items: flex-start;
+    justify-content: flex-end;
+    padding: 1px;
+  }
+  .tray.many .tile-icon {
+    height: 38px;
+  }
+  .tray.many .tray-count {
+    width: 19px;
+    height: 19px;
+    font-size: 13px;
+    line-height: 15px;
   }
 }
 .dlg {

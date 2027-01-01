@@ -1,8 +1,17 @@
 /** Player colour: 0 is White, 1 is Black. */
 export type Player = 0 | 1;
 
-/** Tile code: queen bee, beetle, spider, grasshopper, soldier ant. */
-export type TileType = "Q" | "B" | "S" | "G" | "A";
+/** Tile code of the base game: queen bee, beetle, spider, grasshopper, soldier ant. */
+type BaseType = "Q" | "B" | "S" | "G" | "A";
+
+/** Tile code of an optional expansion: mosquito, ladybug, pillbug. */
+export type ExpansionType = "M" | "L" | "P";
+
+/** Code of any tile. */
+export type TileType = BaseType | ExpansionType;
+
+/** Which expansion tiles a game is played with. */
+export type Expansions = Readonly<Record<ExpansionType, boolean>>;
 
 /** Axial coordinates of a space, written as "q,r". */
 export type Space = string;
@@ -34,14 +43,14 @@ export interface Position {
   turn: Player;
   /** Turns taken so far by both players, passes included. */
   turnsTaken: number;
-  /** Last tile played, for display only; null at the start and after a pass. */
+  /** Last tile played, which rests for one turn; null at the start and after a pass. */
   last: LastMove | null;
 }
 
 /** Places a tile from the reserve. */
 export type PlaceMove = readonly ["p", TileType, Space];
 
-/** Moves the top tile of a space. */
+/** Moves the top tile of a space, by itself or by the ability of a pillbug next to it. */
 export type SlideMove = readonly ["m", Space, Space];
 
 /** Passes the turn; only allowed without any other legal move. */
@@ -54,4 +63,7 @@ export type Move = PlaceMove | SlideMove | PassMove;
 export type Outcome = Player | "draw";
 
 /** Why a tile cannot move; null when none of these reasons apply. */
-export type BlockReason = "empty" | "enemy" | "queen" | "pinned" | null;
+export type BlockReason = "empty" | "enemy" | "queen" | "resting" | "pinned" | null;
+
+/** Why a pillbug cannot take the tile next to it; null when it can. */
+export type TakeBlockReason = "stacked" | "resting" | "pinned" | "gap" | "noSpace" | null;

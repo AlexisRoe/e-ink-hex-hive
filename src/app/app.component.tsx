@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { BLACK, WHITE } from "@/engine/hive.constants";
 import type { Player } from "@/engine/hive.types";
 import { Board } from "@/features/board/board.component";
+import { selectedSpace } from "@/features/board/board-tap.utils";
 import { useBoardView } from "@/features/board/board-view.hook";
 import { StackPeek } from "@/features/board/stack-peek.component";
 import { DialogFlipContext } from "@/features/dialogs/dialog-flip.hook";
@@ -61,6 +62,7 @@ export function App() {
       view={panelView(
         {
           position,
+          expansions: game.expansions,
           outcome,
           resigned: game.resigned,
           clock: game.clock,
@@ -89,8 +91,9 @@ export function App() {
             areaRef={boardView.areaRef}
             view={boardView.view}
             position={position}
-            selected={controller.selection?.kind === "board" ? controller.selection.from : null}
+            selected={selectedSpace(controller.selection)}
             targets={controller.targets}
+            takeable={controller.takeable}
             flipBlack={settings.flip}
             background={settings.background}
             onView={boardView.setManualView}

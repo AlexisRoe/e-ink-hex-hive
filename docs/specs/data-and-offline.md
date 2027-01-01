@@ -6,11 +6,11 @@ Everything is in the browser's localStorage of `https://hex-hive.mnrv.cc`. Nothi
 
 | Key | Content |
 | --- | --- |
-| `hive_game_v1` | `id`, `names`, `moves`, `resigned` (player or `null`), `recorded`, optional `clock` (`limit` and `used` per player in ms) |
+| `hive_game_v1` | `id`, `names`, `expansions` (`M`, `L`, `P`, each `true` or `false`), `moves`, `resigned` (player or `null`), `recorded`, optional `clock` (`limit` and `used` per player in ms) |
 | `hive_history_v1` | List of `n`, `gameId`, `end`, `names`, `how` (`surrounded`, `resigned`, `time`, `unfinished`), `outcome` (`0` White, `1` Black, `"draw"`, `null`), `turns` |
-| `hive_settings_v1` | `names`, `flip`, `theme`, `autoRefresh`, `background`, `clockMinutes` |
+| `hive_settings_v1` | `names`, `flip`, `theme`, `autoRefresh`, `background`, `clockMinutes`, `expansions` |
 
-Loading never fails: an unreadable game becomes a new one, a move list is kept up to its first illegal move, invalid history entries are dropped and invalid settings fall back to their defaults. A game with a missing or invalid `clock` is a game without a clock.
+Loading never fails: an unreadable game becomes a new one, a move list is kept up to its first illegal move, invalid history entries are dropped and invalid settings fall back to their defaults. A game with a missing or invalid `clock` is a game without a clock. A missing or invalid expansion tile counts as off, so games saved before they existed still load.
 
 A running clock is saved every 10 seconds, with every move and when the app is hidden or closed. Time while the app is closed does not count; a crash gives back at most the last 10 seconds.
 

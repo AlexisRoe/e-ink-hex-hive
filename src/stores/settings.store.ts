@@ -8,8 +8,9 @@ import {
   type ClockMinutes,
   NAME_MAX_LENGTH,
 } from "@/config/app.config";
-import { BLACK, WHITE } from "@/engine/hive.constants";
-import { isObject, isPair, isStr } from "@/storage/guards.utils";
+import { BLACK, NO_EXPANSIONS, WHITE } from "@/engine/hive.constants";
+import type { Expansions } from "@/engine/hive.types";
+import { isObject, isPair, isStr, sanitizeExpansions } from "@/storage/guards.utils";
 import { readJson, writeJson } from "@/storage/local-storage.utils";
 import { SETTINGS_STORAGE_KEY } from "@/storage/storage.constants";
 
@@ -30,6 +31,8 @@ export interface SettingsData {
   background: BoardBackground;
   /** Thinking time per player in minutes, used for new games; 0 turns the chess clock off. */
   clockMinutes: ClockMinutes;
+  /** Optional tiles for the next game. */
+  expansions: Expansions;
 }
 
 /** Default name per player, used when a name is left empty. */
@@ -43,6 +46,7 @@ export const DEFAULT_SETTINGS: Readonly<SettingsData> = {
   autoRefresh: 0,
   background: "honeycomb",
   clockMinutes: 0,
+  expansions: NO_EXPANSIONS,
 };
 
 /**
@@ -68,6 +72,7 @@ export function sanitizeSettings(value: unknown): SettingsData {
     clockMinutes:
       CLOCK_MINUTES.find((minutes) => minutes === stored.clockMinutes) ??
       DEFAULT_SETTINGS.clockMinutes,
+    expansions: sanitizeExpansions(stored.expansions),
   };
 }
 

@@ -13,6 +13,34 @@ const MOVEMENT: readonly (readonly [TileType, ReactNode])[] = [
   ["A", "Any distance around the edge."],
 ];
 
+/** How each optional tile moves. */
+const OPTIONAL_MOVEMENT: readonly (readonly [TileType, ReactNode])[] = [
+  [
+    "M",
+    "Moves like any tile it touches at that moment, of either color. On top of the hive it moves like a beetle. Touching only a mosquito, it cannot move.",
+  ],
+  ["L", "Exactly three spaces: two across the top of the hive, then one down to an empty space."],
+  [
+    "P",
+    "One space, or it stays and moves a tile next to it, of either color, to another empty space next to it.",
+  ],
+];
+
+/** List of tiles with their picture, name and movement. */
+function TileList({ tiles }: { tiles: readonly (readonly [TileType, ReactNode])[] }) {
+  return (
+    <dl className="insects">
+      {tiles.map(([type, text]) => (
+        <div key={type}>
+          <TileIcon player={WHITE} type={type} />
+          <dt>{TILE_NAMES[type]}</dt>
+          <dd>{text}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 /** The rules and how to play in this app. */
 export function RulesDialog({ onClose }: { onClose: () => void }) {
   return (
@@ -33,18 +61,18 @@ export function RulesDialog({ onClose }: { onClose: () => void }) {
           she is.
         </p>
         <h3>Moving</h3>
-        <dl className="insects">
-          {MOVEMENT.map(([type, text]) => (
-            <div key={type}>
-              <TileIcon player={WHITE} type={type} />
-              <dt>{TILE_NAMES[type]}</dt>
-              <dd>{text}</dd>
-            </div>
-          ))}
-        </dl>
+        <TileList tiles={MOVEMENT} />
         <p>
           The hive must stay in one piece, even while a tile is in the air. Tiles slide, so they
           cannot squeeze through a gap that is too narrow. If you have no legal move, you pass.
+        </p>
+        <h3>Optional insects</h3>
+        <p>One of each per player, if switched on under Settings, Game.</p>
+        <TileList tiles={OPTIONAL_MOVEMENT} />
+        <p>
+          A pillbug cannot take a tile from a stack, a tile that holds the hive together or the last
+          tile played. A tile it has moved rests for the next turn. To use it, tap the pillbug, then
+          a tile with a double arrow, then a dashed space.
         </p>
         <h3>Reading the board</h3>
         <p>

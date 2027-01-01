@@ -71,6 +71,21 @@ export function BoardTiles({ position, selected, flipBlack }: BoardTilesProps) {
   });
 }
 
+/** Double arrow, the same from both sides of the table: lift this tile and put it down. */
+const TAKE_ARROW = "M0 -19V19M-10 -9L0 -19L10 -9M-10 9L0 19L10 9";
+
+/** Marks the tiles that the selected pillbug can take. */
+export function TakeMarks({ spaces }: { spaces: readonly Space[] }) {
+  return spaces.map((space) => (
+    <g key={space} data-takeable={space} transform={atSpace(space)}>
+      <g transform="translate(-54 -58)" strokeWidth={6}>
+        <circle r={31} fill={PAPER} stroke={INK} />
+        <path d={TAKE_ARROW} fill="none" stroke={INK} />
+      </g>
+    </g>
+  ));
+}
+
 /** Number of tiles on each stack, drawn above all tiles so no neighbour covers it. */
 export function StackBadges({ board }: { board: Position["board"] }) {
   return Object.entries(board)

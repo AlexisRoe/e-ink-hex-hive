@@ -13,6 +13,7 @@ import type { Player } from "@/engine/hive.types";
 import { Chip } from "@/features/panel/icons.component";
 import { DEFAULT_NAMES, type SettingsData, type Theme } from "@/stores/settings.store";
 import { formatBuildTime, isSha, SHORT_SHA_LENGTH } from "./build-info.utils";
+import { ExpansionOptions } from "./expansion-options.component";
 import { Modal } from "./modal.component";
 import { type Tab, Tabs } from "./tabs.component";
 
@@ -160,6 +161,7 @@ export function SettingsDialog({
     autoRefresh: settings.autoRefresh,
     background: settings.background,
     clockMinutes: settings.clockMinutes,
+    expansions: settings.expansions,
   });
 
   /** Changes some form fields. */
@@ -221,14 +223,21 @@ export function SettingsDialog({
       id: "game",
       title: "Game",
       content: (
-        <RadioGroup
-          name="clock"
-          legend="Chess clock, time per player (from the next game on)"
-          options={CLOCK_OPTIONS}
-          value={form.clockMinutes}
-          onChange={(clockMinutes) => edit({ clockMinutes })}
-          stacked
-        />
+        <>
+          <ExpansionOptions
+            value={form.expansions}
+            onChange={(expansions) => edit({ expansions })}
+          />
+          <RadioGroup
+            name="clock"
+            legend="Chess clock, time per player"
+            options={CLOCK_OPTIONS}
+            value={form.clockMinutes}
+            onChange={(clockMinutes) => edit({ clockMinutes })}
+            stacked
+          />
+          <p>Changes apply from the next game. A running game keeps its tiles and clock.</p>
+        </>
       ),
     },
     {
