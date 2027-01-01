@@ -12,4 +12,4 @@ npm packages and GitHub Actions run code on developer machines and in CI.
 - Dependabot proposes updates weekly after a 7-day cooldown.
 
 ## Consequences
-Updates need a pull request. `npm audit` currently reports 4 moderate findings in `vite-plugin-pwa` → `workbox-build` → `glob`/`minimatch`. They affect only the build on our own files, and npm's only offered fix is a breaking change, so they are deferred until a fixed version ships.
+Updates need a pull request. `npm audit` currently reports 4 moderate findings in `vite-plugin-pwa` → `workbox-build` → `glob`/`minimatch`. They affect only the build on our own files. Regular updates cannot close them yet: the newest `workbox-build` (7.4.1) requires `glob` 11, and the fixes are in `glob` 15.0.14 and `minimatch` 11.0.8. npm's only offer is a downgrade of `vite-plugin-pwa` to 1.1.0. Overrides are not used, so the findings stay open until `workbox-build` moves to a fixed `glob`.
