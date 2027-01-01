@@ -4,6 +4,8 @@ import {
   type AutoRefreshTurns,
   BOARD_BACKGROUNDS,
   type BoardBackground,
+  CLOCK_MINUTES,
+  type ClockMinutes,
   NAME_MAX_LENGTH,
 } from "@/config/app.config";
 import { BLACK, WHITE } from "@/engine/hive.constants";
@@ -26,6 +28,8 @@ export interface SettingsData {
   autoRefresh: AutoRefreshTurns;
   /** Pattern behind the hive. */
   background: BoardBackground;
+  /** Thinking time per player in minutes, used for new games; 0 turns the chess clock off. */
+  clockMinutes: ClockMinutes;
 }
 
 /** Default name per player, used when a name is left empty. */
@@ -38,6 +42,7 @@ export const DEFAULT_SETTINGS: Readonly<SettingsData> = {
   theme: "light",
   autoRefresh: 0,
   background: "honeycomb",
+  clockMinutes: 0,
 };
 
 /**
@@ -60,6 +65,9 @@ export function sanitizeSettings(value: unknown): SettingsData {
     background:
       BOARD_BACKGROUNDS.find((background) => background === stored.background) ??
       DEFAULT_SETTINGS.background,
+    clockMinutes:
+      CLOCK_MINUTES.find((minutes) => minutes === stored.clockMinutes) ??
+      DEFAULT_SETTINGS.clockMinutes,
   };
 }
 

@@ -1,8 +1,9 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import { HOLD_MS } from "@/config/app.config";
+import { CLOCK_STEP_MS, HOLD_MS, MINUTE_MS } from "@/config/app.config";
 import { type Point, spaceCenter } from "@/features/board/board-view.utils";
 import { useSettingsStore } from "@/stores/settings.store";
 import { gameState, loadGame, OPENING, SAMPLE_GAMES } from "@/test/game.utils";
+import { passTime } from "@/test/time.utils";
 import { App } from "./app.component";
 
 const board = () => screen.getByRole("img", { name: "Hive board" });
@@ -288,6 +289,54 @@ describe("menus", () => {
   });
 });
 
+describe("chess clock", () => {
+  beforeEach(() => void vi.useFakeTimers());
+  afterEach(() => void vi.useRealTimers());
+
+  it("is off at first and can be switched on for the next game", () => {
+    render(<App />);
+    expect(screen.queryByRole("timer")).toBeNull();
+    fireEvent.click(tool("Menu"));
+    fireEvent.click(button("Settings"));
+    fireEvent.click(screen.getByLabelText("10 min"));
+    fireEvent.click(button("Save"));
+    expect(screen.getAllByRole("timer").map((timer) => timer.textContent)).toEqual([
+      "10 min",
+      "10 min",
+    ]);
+  });
+
+  it("leaves a game that has begun without a clock", () => {
+    loadGame(OPENING);
+    render(<App />);
+    fireEvent.click(tool("Menu"));
+    fireEvent.click(button("Settings"));
+    fireEvent.click(screen.getByLabelText("10 min"));
+    fireEvent.click(button("Save"));
+    expect(screen.queryByRole("timer")).toBeNull();
+    expect(gameState().game.moves).toEqual(OPENING);
+  });
+
+  it("ends the game when the time is up, drops the selection and allows an undo", () => {
+    loadGame(OPENING, { clock: { limit: 10 * MINUTE_MS, used: [10 * MINUTE_MS - 5000, 0] } });
+    render(<App />);
+    tap("-1,0");
+    expect(targets()).not.toEqual([]);
+    passTime(5000);
+    expect(screen.getByRole("dialog", { name: "Black wins" })).toHaveTextContent(
+      "White ran out of time.",
+    );
+    expect(targets()).toEqual([]);
+    fireEvent.click(button("Look at board"));
+    expect(panel("White")).toHaveTextContent("You lose. Your time is up.");
+    expect(panel("Black")).toHaveTextContent("You win! White ran out of time.");
+    fireEvent.click(tool("Undo"));
+    expect(within(panel("White")).getByRole("timer")).toHaveTextContent("1 min");
+    passTime(CLOCK_STEP_MS);
+    expect(within(panel("White")).getByRole("timer")).toHaveTextContent("50 s");
+  });
+});
+
 describe("board background", () => {
   it("is a honeycomb at first, stays still during a move and can be turned off", () => {
     loadGame(OPENING);
@@ -326,6 +375,26 @@ describe("minimal repaint for e-ink", () => {
     tap("-1,1");
     expect(gameState().game.moves).toHaveLength(5);
     for (const changes of untouched) expect(changes()).toEqual([]);
+  });
+
+  it("the running clock changes only the time of the player on turn, once a minute", () => {
+    vi.useFakeTimers();
+    loadGame(OPENING, { clock: { limit: 2 * MINUTE_MS, used: [0, 0] } });
+    render(<App />);
+    const time = within(panel("White")).getByRole("timer");
+    const others = [board(), panel("Black")].map(watch);
+    const whiteChanges = watch(panel("White"));
+    passTime(MINUTE_MS - 1);
+    expect(whiteChanges()).toEqual([]);
+    passTime(1);
+    expect(time).toHaveTextContent("1 min");
+    passTime(CLOCK_STEP_MS);
+    expect(time).toHaveTextContent("50 s");
+    const changes = whiteChanges();
+    expect(changes).toHaveLength(2);
+    for (const { target } of changes) expect(time).toContainElement(target.parentElement);
+    for (const unchanged of others) expect(unchanged()).toEqual([]);
+    vi.useRealTimers();
   });
 
   it("the menu leaves the board and both panels alone", () => {

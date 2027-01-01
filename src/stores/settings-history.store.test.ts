@@ -1,3 +1,4 @@
+import { historyResultText } from "@/features/dialogs/result-text.utils";
 import { sanitizeHistory, visibleHistory, winStats } from "./history.store";
 import {
   DEFAULT_SETTINGS,
@@ -21,6 +22,8 @@ describe("settings", () => {
     expect(
       sanitizeSettings({ names: ["Ann", ""], flip: "yes", theme: "dark", autoRefresh: 7 }),
     ).toEqual({ ...DEFAULT_SETTINGS, names: ["Ann", "Black"], theme: "dark" });
+    expect(sanitizeSettings({ clockMinutes: 30 }).clockMinutes).toBe(30);
+    expect(sanitizeSettings({ clockMinutes: 7 }).clockMinutes).toBe(0);
     expect(sanitizeSettings("broken")).toEqual(DEFAULT_SETTINGS);
   });
 
@@ -41,6 +44,13 @@ describe("history", () => {
     ];
     expect(sanitizeHistory([ENTRY, ...broken])).toEqual([ENTRY]);
     expect(sanitizeHistory({})).toEqual([]);
+  });
+
+  it("keeps wins on time, which have no draw", () => {
+    const onTime = { ...ENTRY, how: "time" as const };
+    expect(sanitizeHistory([onTime, { ...onTime, outcome: "draw" }])).toEqual([onTime]);
+    expect(visibleHistory([onTime], false)).toEqual([]);
+    expect(historyResultText(onTime)).toBe("Ann won on time");
   });
 
   it("counts wins and draws", () => {

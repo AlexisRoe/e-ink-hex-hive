@@ -30,3 +30,18 @@ export const HOLD_MS = 500;
 
 /** Finger movement up to this many pixels still counts as a tap. */
 export const TAP_TOLERANCE_PX = 12;
+
+/** Choices for the thinking time per player in minutes; 0 turns the chess clock off. */
+export const CLOCK_MINUTES = [0, 10, 20, 30, 60] as const;
+
+/** One of {@link CLOCK_MINUTES}. */
+export type ClockMinutes = (typeof CLOCK_MINUTES)[number];
+
+/** One minute in milliseconds. */
+export const MINUTE_MS = 60 * 1000;
+
+/** Step in which a running chess clock is saved and, in the last minute, shown, in milliseconds. */
+export const CLOCK_STEP_MS = 10 * 1000;
+
+/** Time a player gets back when a loss on time is undone, in milliseconds. */
+export const CLOCK_UNDO_MS = MINUTE_MS;

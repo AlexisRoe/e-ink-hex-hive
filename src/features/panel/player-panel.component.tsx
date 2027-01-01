@@ -79,13 +79,19 @@ export const PlayerPanel = memo(
             <span className="msg" aria-live="polite">
               {view.message}
             </span>
-            {view.canPass ? (
+            {view.canPass && (
               <button type="button" onClick={onPass}>
                 Pass
               </button>
-            ) : (
-              <span>{view.queen}</span>
             )}
+            <span className="info">
+              {!view.canPass && view.queen && <span>{view.queen}</span>}
+              {view.time && (
+                <span className="time" role="timer" aria-label="Time left">
+                  {view.time}
+                </span>
+              )}
+            </span>
           </div>
           <Toolbar
             canUndo={canUndo}

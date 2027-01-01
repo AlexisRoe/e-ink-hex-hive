@@ -1,7 +1,9 @@
+import { MINUTE_MS } from "@/config/app.config";
 import { GAME_STORAGE_KEY } from "@/storage/storage.constants";
 import { gameState, loadGame, OPENING, SAMPLE_GAMES } from "@/test/game.utils";
 import { gameOutcome } from "./game.store";
 import { useHistoryStore } from "./history.store";
+import { DEFAULT_SETTINGS, useSettingsStore } from "./settings.store";
 
 const history = () => useHistoryStore.getState().entries;
 const saved = () => JSON.parse(localStorage.getItem(GAME_STORAGE_KEY) ?? "null");
@@ -121,5 +123,117 @@ describe("loading", () => {
     loadGame(OPENING);
     gameState().renamePlayers(["Ann", "Ben"]);
     expect(saved()).toMatchObject({ names: ["Ann", "Ben"], moves: OPENING });
+  });
+});
+
+describe("chess clock", () => {
+  const LIMIT = 10 * MINUTE_MS;
+  const withClock = (white = 0, black = 0) =>
+    loadGame(OPENING, { clock: { limit: LIMIT, used: [white, black] } });
+  const used = () => gameState().game.clock?.used;
+
+  beforeEach(() => void vi.useFakeTimers());
+  afterEach(() => {
+    gameState().pauseClock();
+    vi.useRealTimers();
+  });
+
+  it("comes with a new game only when it is switched on", () => {
+    gameState().startNew();
+    expect(saved()).not.toHaveProperty("clock");
+    useSettingsStore.getState().save({ ...DEFAULT_SETTINGS, clockMinutes: 10 });
+    gameState().startNew();
+    expect(saved().clock).toEqual({ limit: LIMIT, used: [0, 0] });
+  });
+
+  it("charges the player on turn and goes on with the other one", () => {
+    withClock();
+    gameState().resumeClock();
+    vi.advanceTimersByTime(4000);
+    gameState().play(["m", "-1,0", "-1,1"]);
+    expect(saved().clock.used).toEqual([4000, 0]);
+    vi.advanceTimersByTime(3000);
+    gameState().resumeClock();
+    gameState().tickClock();
+    expect(used()).toEqual([4000, 3000]);
+  });
+
+  it("loses no time to an illegal move", () => {
+    withClock();
+    gameState().resumeClock();
+    vi.advanceTimersByTime(4000);
+    gameState().play(["m", "0,0", "5,5"]);
+    vi.advanceTimersByTime(1000);
+    gameState().tickClock();
+    expect(used()).toEqual([5000, 0]);
+  });
+
+  it("stands still while paused", () => {
+    withClock();
+    gameState().resumeClock();
+    vi.advanceTimersByTime(1000);
+    gameState().pauseClock();
+    vi.advanceTimersByTime(60_000);
+    gameState().pauseClock();
+    gameState().resumeClock();
+    vi.advanceTimersByTime(1000);
+    gameState().pauseClock();
+    expect(saved().clock.used).toEqual([2000, 0]);
+  });
+
+  it("does not run before the first move", () => {
+    loadGame([], { clock: { limit: LIMIT, used: [0, 0] } });
+    gameState().resumeClock();
+    vi.advanceTimersByTime(5000);
+    gameState().play(["p", "A", "0,0"]);
+    expect(used()).toEqual([0, 0]);
+  });
+
+  it("lets the player lose whose time is up, even when they tap a move late", () => {
+    withClock(LIMIT - 1000);
+    gameState().resumeClock();
+    vi.advanceTimersByTime(2000);
+    gameState().play(["m", "-1,0", "-1,1"]);
+    expect(gameState().game.moves).toEqual(OPENING);
+    expect(gameOutcome(gameState())).toBe(1);
+    expect(history()).toMatchObject([{ how: "time", outcome: 1 }]);
+    gameState().load();
+    expect(history()).toHaveLength(1);
+  });
+
+  it("gives one minute back when a loss on time is undone", () => {
+    withClock(LIMIT - 1000);
+    gameState().resumeClock();
+    vi.advanceTimersByTime(2000);
+    gameState().undo();
+    expect(gameOutcome(gameState())).toBe(1);
+    gameState().undo();
+    expect(gameOutcome(gameState())).toBeNull();
+    expect(gameState().game.moves).toEqual(OPENING);
+    expect(used()).toEqual([LIMIT - MINUTE_MS, 0]);
+    expect(history()).toEqual([]);
+  });
+
+  it("keeps the used time when a move is undone", () => {
+    withClock(2000, 3000);
+    gameState().resumeClock();
+    vi.advanceTimersByTime(1000);
+    gameState().undo();
+    expect(gameState().game.moves).toHaveLength(OPENING.length - 1);
+    expect(used()).toEqual([3000, 3000]);
+  });
+
+  it.each([
+    "broken",
+    null,
+    { limit: LIMIT },
+    { limit: LIMIT, used: [0, -1] },
+    { limit: LIMIT, used: [LIMIT + 1, 0] },
+    { limit: 1, used: [0, 0] },
+    { limit: 1e12, used: [0, 0] },
+  ])("drops the invalid clock %j but keeps the game", (clock) => {
+    loadGame(OPENING, { clock: clock as never });
+    expect(gameState().game.moves).toEqual(OPENING);
+    expect(gameState().game).not.toHaveProperty("clock");
   });
 });

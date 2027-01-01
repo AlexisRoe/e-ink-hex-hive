@@ -12,6 +12,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - Menu with new game, history, settings, rules and resigning.
 - Undo, zoom, center, refresh and menu as icons in each player's panel.
 - Board backgrounds: honeycomb (default), dots, meadow, waves or plain.
+- Optional chess clock with 10, 20, 30 or 60 minutes per player.
 - Light and dark theme; manual and automatic screen refresh for e-ink.
 - Offline use as an installable PWA with automatic updates.
 - Git hooks for commit messages, secrets and lint, and a check of the public site after each deployment.

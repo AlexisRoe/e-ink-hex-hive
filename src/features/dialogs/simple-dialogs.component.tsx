@@ -1,6 +1,6 @@
 import { BLACK, TURNS_PER_ROUND, WHITE } from "@/engine/hive.constants";
 import type { Outcome, Player } from "@/engine/hive.types";
-import type { Game } from "@/stores/game.store";
+import { finishHow, type Game } from "@/stores/game.store";
 import { Modal } from "./modal.component";
 import { gameEndText, plural } from "./result-text.utils";
 
@@ -104,7 +104,7 @@ interface GameOverDialogProps {
 
 /** Result of a finished game. */
 export function GameOverDialog({ game, outcome, onNew, onHistory, onClose }: GameOverDialogProps) {
-  const { title, reason } = gameEndText(outcome, game.resigned, game.names);
+  const { title, reason } = gameEndText(outcome, finishHow(game), game.names);
   const rounds = Math.ceil(game.moves.length / TURNS_PER_ROUND);
 
   return (
