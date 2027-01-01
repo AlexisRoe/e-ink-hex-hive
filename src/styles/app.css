@@ -1,0 +1,788 @@
+/* IDEA: hexagonal tiles printed in black ink on white paper.
+   COLOUR and TYPE: black / white / greys; Atkinson Hyperlegible for crisp e-ink glyphs.
+   LAYOUT: Black's tray on top, the board with the shared buttons, White's tray below.
+   No transitions or fades: e-ink redraws hard cuts only. */
+:root,
+:root[data-theme="light"] {
+  --paper: #fff;
+  --ink: #000;
+  --mid: #767676;
+  --soft: #ccc;
+  --mark: #888;
+  --tile-black-rim: #000;
+  --pattern: #ddd;
+  --veil: rgba(255, 255, 255, 0.7);
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --paper: #121212;
+  --ink: #f0f0f0;
+  --mid: #9a9a9a;
+  --soft: #484848;
+  --mark: #888;
+  --tile-black-rim: #b0b0b0;
+  --pattern: #303030;
+  --veil: rgba(0, 0, 0, 0.6);
+  color-scheme: dark;
+}
+/* Design tokens of e-ink-ui-lib, set from the theme above. */
+:root {
+  --eink-color-primary: var(--ink);
+  --eink-color-secondary: var(--paper);
+  --eink-color-background: var(--paper);
+  --eink-color-disabled: var(--mid);
+  --eink-color-grey-70: var(--soft);
+  --eink-color-grey-90: var(--paper);
+  --eink-color-grey-95: var(--paper);
+  --eink-color-overlay-semi-transparent: var(--veil);
+  --eink-font-family-main: inherit;
+  --eink-font-family-secondary: inherit;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  margin: 0;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    16px / 1.3 "Atkinson Hyperlegible",
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+button {
+  font: inherit;
+  font-weight: 700;
+  min-height: 46px;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 8px;
+  padding: 6px 10px;
+  width: 100%;
+  cursor: pointer;
+}
+button.pri {
+  background: var(--ink);
+  color: var(--paper);
+}
+button:active {
+  background: var(--ink);
+  color: var(--paper);
+}
+button:disabled {
+  border-style: dashed;
+  opacity: 0.45;
+}
+button:focus-visible,
+input:focus-visible,
+a:focus-visible {
+  outline: 3px dashed var(--ink);
+  outline-offset: 2px;
+}
+button.sm {
+  min-height: 46px;
+  font-size: 14px;
+  font-weight: 400;
+}
+/* Library buttons look like the plain ones. */
+.eink-button {
+  border-radius: 8px;
+  padding: 6px 10px;
+  line-height: inherit;
+}
+.eink-button--outlined {
+  background: var(--paper);
+}
+.eink-button--sm {
+  font-size: 14px;
+  font-weight: 400;
+}
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+/* Containment keeps a change in one region (board, panel) from invalidating the
+   others, so the e-ink screen only refreshes what actually changed. */
+.panel {
+  flex: none;
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 6px 20px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  contain: layout paint;
+}
+.panel.flip {
+  transform: rotate(180deg);
+}
+.status {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 12px;
+  border: 2px solid var(--soft);
+  font-size: 16px;
+  line-height: 1.1;
+}
+.status b,
+.status > span:last-child {
+  flex: none;
+}
+.status .msg {
+  flex: 1;
+}
+/* Queen above time: a clock takes no width from the message. */
+.status .info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+/* As wide as the longest time, so a shorter one never moves the message. */
+.status .time {
+  min-width: 3.5em;
+  text-align: right;
+}
+/* Compact layouts: a long name is cut so that every message fits beside the clock. */
+@media (max-width: 600px), (max-height: 620px) {
+  .status {
+    gap: 8px;
+    font-size: 14px;
+  }
+  .status b {
+    max-width: 80px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+.panel.on .status {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+.status button {
+  flex: none;
+  width: auto;
+  min-height: 32px;
+  padding: 2px 18px;
+  border: 0;
+  border-radius: 0;
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.toolbar {
+  flex: none;
+  display: flex;
+}
+.toolbar button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+}
+.tray {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 6px;
+}
+.tray button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 82px;
+  padding: 2px;
+  border-radius: 0;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+.tray button:active {
+  background: var(--paper);
+  color: var(--ink);
+}
+.tray button:disabled {
+  border: 2px solid var(--soft);
+  color: var(--mid);
+  opacity: 1;
+}
+.tray button[aria-pressed="true"] {
+  outline: 3px solid var(--ink);
+  outline-offset: -8px;
+  border-width: 4px;
+}
+.toolbar button:active {
+  background: var(--soft);
+  color: var(--ink);
+}
+.toolbar button:disabled {
+  color: var(--soft);
+  opacity: 1;
+}
+.tile-icon {
+  display: block;
+  height: 54px;
+}
+.tray-count {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+}
+.used .tray-count {
+  border-color: var(--soft);
+  color: var(--mid);
+}
+.board-area {
+  flex: 1;
+  min-height: 0;
+  border: solid var(--ink);
+  border-width: 3px 0;
+  position: relative;
+  contain: strict;
+}
+.board {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+.badge {
+  font-size: 42px;
+  font-weight: 700;
+}
+/* Contents of a stack: in the half without the stack, on the left of the player on turn. */
+.peek {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  max-height: calc(100% - 16px);
+  overflow: auto;
+  padding: 10px;
+  border: 3px solid var(--ink);
+  background: var(--paper);
+}
+.peek.bottom {
+  top: auto;
+  bottom: 8px;
+}
+.peek.flip {
+  left: auto;
+  right: 8px;
+  transform: rotate(180deg);
+}
+.peek h2 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+.peek ol {
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+.peek li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 3px 0;
+  font-size: 15px;
+}
+.peek .tile-icon {
+  height: 36px;
+}
+/* Phones: tools in their own row, no tile names. */
+@media (max-width: 600px) {
+  .panel {
+    padding: 6px 10px;
+  }
+  .head {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .status {
+    flex: 1 0 100%;
+  }
+  .toolbar {
+    flex: 1;
+  }
+  .toolbar button {
+    flex: 1;
+    min-height: 40px;
+  }
+  .tray-name {
+    display: none;
+  }
+  .tray button {
+    height: 68px;
+  }
+  /* With expansion tiles: two rows of up to four. */
+  .tray.many {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+  }
+  .tray.many button {
+    height: 52px;
+  }
+  .tray.many .tile-icon {
+    height: 44px;
+  }
+}
+/* Low landscape screens: one slim row per player. */
+@media (max-height: 620px) and (min-width: 601px) {
+  .panel {
+    max-width: none;
+    flex-direction: row;
+    align-items: center;
+    padding: 4px;
+  }
+  .head {
+    flex: 3;
+  }
+  .status {
+    height: 52px;
+  }
+  .toolbar button {
+    width: 38px;
+  }
+  .tray {
+    flex: 2;
+    gap: 4px;
+  }
+  .tray-name {
+    display: none;
+  }
+  .tray button {
+    height: 52px;
+  }
+  .tray .tile-icon {
+    height: 42px;
+  }
+  /* With expansion tiles: the insect moves to the corner away from a smaller number. */
+  .tray.many {
+    flex: 2.2;
+  }
+  .panel:has(.many) .status {
+    font-size: 14px;
+  }
+  .tray.many button {
+    align-items: flex-start;
+    justify-content: flex-end;
+    padding: 1px;
+  }
+  .tray.many .tile-icon {
+    height: 38px;
+  }
+  .tray.many .tray-count {
+    width: 19px;
+    height: 19px;
+    font-size: 13px;
+    line-height: 15px;
+  }
+}
+.stats svg {
+  vertical-align: middle;
+}
+/* Library dialog with Hive's frame; the button in the corner turns it to the other player. */
+.box {
+  max-width: 640px;
+  max-height: min(92dvh, 100%);
+  padding: 20px;
+  border: 3px solid var(--ink);
+  border-radius: 10px;
+  gap: 0 8px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.box .eink-modal__body {
+  margin-top: 12px;
+}
+.box h2 {
+  font-size: 26px;
+  line-height: 1.1;
+}
+.box .eink-modal__turn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+}
+.eink-modal__turn svg {
+  width: 24px;
+  height: 24px;
+}
+.box .eink-modal__turn:active {
+  background: var(--soft);
+  color: var(--ink);
+}
+.box h3 {
+  margin: 18px 0 6px;
+  font-size: 18px;
+}
+.box p {
+  margin: 0 0 10px;
+}
+.box .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.box .row button {
+  flex: 1 1 140px;
+  width: auto;
+}
+/* Library form fields: finger-sized rows, labels as written, names next to their hexagon. */
+.eink-checkbox,
+.eink-radio-input {
+  position: relative;
+  min-height: 44px;
+  gap: 10px;
+}
+.eink-checkbox__box,
+.eink-radio-input__circle {
+  width: 26px;
+  height: 26px;
+}
+.eink-checkbox__check {
+  width: 20px;
+  height: 20px;
+  stroke-width: 3;
+}
+.eink-radio-input__dot {
+  width: 14px;
+  height: 14px;
+}
+.eink-label--form {
+  font-size: 16px;
+  text-transform: none;
+}
+.eink-radio-group {
+  gap: 0;
+  margin: 8px 0;
+}
+.eink-radio-group__items--horizontal {
+  gap: 0 18px;
+}
+.eink-input {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0;
+}
+.eink-input__label {
+  flex: none;
+  display: flex;
+  margin: 0;
+}
+.eink-input__control {
+  border-radius: 6px;
+}
+.eink-input__field {
+  padding: 0 10px;
+  font-weight: 400;
+  appearance: none;
+}
+/* Library table: columns as wide as their content needs. */
+.eink-table {
+  table-layout: auto;
+}
+.eink-table .eink-table-header-cell,
+.eink-table .eink-table-cell {
+  padding: 6px;
+  line-height: 1.3;
+}
+.eink-table .eink-table-header-cell {
+  font-size: 15px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.box fieldset {
+  border: 0;
+  margin: 8px 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 18px;
+}
+.box legend {
+  float: left;
+  margin-right: 8px;
+  font-size: 16px;
+}
+.box .stacked legend {
+  flex: 1 0 100%;
+}
+.box a {
+  color: var(--ink);
+}
+/* Library tabs as folder tabs. On a low screen the panels shrink and scroll. */
+.box .eink-segmented {
+  flex: none;
+  border: 0;
+  border-bottom: 2px solid var(--ink);
+}
+.eink-segmented__list {
+  gap: 4px;
+}
+.box .eink-segmented__item-wrapper {
+  border-right: 0;
+}
+.box .eink-segmented__item {
+  padding: 6px 4px;
+  border: 2px solid var(--ink);
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+}
+.box .eink-tabs {
+  display: flex;
+  flex-direction: column;
+}
+.box .eink-tabs__panels {
+  min-height: 0;
+}
+.box .eink-tabs__content {
+  min-height: 0;
+  overflow: auto;
+  border: 0;
+  padding: 10px 6px;
+}
+.box .eink-tabs + .row {
+  margin-top: 0;
+  padding-top: 14px;
+  border-top: 2px solid var(--ink);
+}
+.about {
+  margin: 8px 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px 20px;
+}
+@media (max-width: 640px) {
+  .eink-table .eink-table-header-cell,
+  .eink-table .eink-table-cell {
+    padding: 6px 3px;
+    font-size: 13px;
+  }
+  .box .eink-segmented__item {
+    padding: 6px 2px;
+    font-size: 13px;
+  }
+}
+.about dt {
+  font-weight: 700;
+}
+.about dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.eink-table .n {
+  text-align: right;
+  white-space: nowrap;
+}
+.scroll {
+  overflow: auto;
+}
+/* Header and footer stay in place; only the .scroll area scrolls. */
+.box.list .eink-modal__body {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.box.list .eink-modal__body > * {
+  flex: none;
+}
+.box.list .eink-modal__body > .eink-tabs,
+.box.list .eink-modal__body > .scroll {
+  flex: 0 1 auto;
+  min-height: 0;
+}
+.chip {
+  flex: none;
+}
+/* Guide and tutorial: as high on every page, so the buttons below never move. */
+.guide {
+  display: grid;
+  gap: 10px;
+  height: min(600px, 92dvh - 230px);
+}
+/* Gives way on a low screen, so the buttons are never cut off. */
+.box.list .eink-modal__body > .guide {
+  flex: 0 1 auto;
+  min-height: 0;
+}
+.guide-page {
+  grid-template-rows: auto minmax(0, 11fr) minmax(0, 9fr);
+}
+.guide-pictures {
+  display: flex;
+  gap: 10px;
+}
+.guide-pictures figure {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+.guide-pictures svg {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+}
+/* Three lines, so that both pictures are equally high. */
+.guide-pictures figcaption {
+  min-height: 3.6em;
+  font-size: 15px;
+  line-height: 1.2;
+}
+.guide-text {
+  overflow: auto;
+  /* Room for the focus frame of the button. */
+  padding: 0 5px 5px;
+}
+.guide-try {
+  width: auto;
+  padding: 6px 24px;
+}
+.box .guide-info {
+  margin: 0;
+  font-size: 15px;
+}
+.guide-contents {
+  grid-template-columns: 1fr 1fr;
+  align-content: start;
+  gap: 6px;
+  overflow: auto;
+}
+.box .guide-contents h3 {
+  grid-column: 1 / -1;
+  margin: 6px 0 0;
+}
+.tutorial {
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+.tutorial p {
+  margin: 0;
+}
+/* Two lines, so a longer text never moves the board. */
+.tutorial-task,
+.tutorial-feedback {
+  min-height: 2.6em;
+}
+.tutorial-task {
+  font-weight: 700;
+}
+.tutorial-board {
+  position: relative;
+  border: 2px solid var(--ink);
+  contain: strict;
+}
+@media (max-height: 620px) and (min-width: 601px) {
+  .guide {
+    height: calc(92dvh - 170px);
+  }
+  .guide-page {
+    grid-template: auto minmax(0, 1fr) / 1fr 1fr;
+  }
+  .guide-page .guide-info {
+    grid-column: 1 / -1;
+  }
+  .guide-page:has(figure + figure) {
+    grid-template-columns: 3fr 2fr;
+  }
+  .guide-contents {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  /* Board on the left, everything else beside it. */
+  .tutorial {
+    grid-template: auto auto auto minmax(0, 1fr) / 3fr 2fr;
+  }
+  .tutorial .guide-info {
+    grid-column: 1 / -1;
+  }
+  .tutorial-board {
+    grid-area: 2 / 1 / -1 / 2;
+  }
+  .tutorial .tray {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+/* Replay: covers the running game, which keeps its place and size below. */
+.replay {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  background: var(--paper);
+}
+.replay:focus {
+  outline: none;
+}
+.replay .toolbar .close {
+  width: auto;
+  margin-left: 6px;
+  padding: 0 12px;
+  border: 2px solid var(--ink);
+}
+button.play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+tr:has(.play) .eink-table-cell {
+  vertical-align: middle;
+}
+/* Phones: room for the replay button beside long names. */
+@media (max-width: 600px) {
+  .rounds {
+    display: none;
+  }
+}
+.file-name {
+  overflow-wrap: anywhere;
+}

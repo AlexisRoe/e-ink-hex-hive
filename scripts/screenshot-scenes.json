@@ -1,0 +1,673 @@
+[
+  {
+    "name": "start",
+    "width": 800,
+    "height": 960,
+    "scale": 2,
+    "steps": []
+  },
+  {
+    "name": "placing",
+    "width": 800,
+    "height": 960,
+    "scale": 2,
+    "game": "ant",
+    "steps": [
+      {
+        "click": "Grasshopper, 3 left",
+        "within": ".panel:not(.top) button"
+      }
+    ]
+  },
+  {
+    "name": "ant-moves",
+    "width": 800,
+    "height": 960,
+    "scale": 2,
+    "game": "ant",
+    "steps": [
+      {
+        "tap": "-2,1"
+      }
+    ]
+  },
+  {
+    "name": "stack",
+    "width": 800,
+    "height": 960,
+    "scale": 2,
+    "game": "stack",
+    "steps": [
+      {
+        "tap": "0,-1"
+      }
+    ]
+  },
+  {
+    "name": "pass",
+    "width": 800,
+    "height": 960,
+    "scale": 2,
+    "game": "mustPass",
+    "steps": []
+  },
+  {
+    "name": "win",
+    "width": 800,
+    "height": 960,
+    "scale": 2,
+    "game": "whiteWins",
+    "steps": [
+      {
+        "click": "Look at board"
+      }
+    ]
+  },
+  {
+    "name": "game-over",
+    "width": 800,
+    "height": 960,
+    "scale": 2,
+    "game": "whiteWins",
+    "steps": []
+  },
+  {
+    "name": "draw",
+    "width": 800,
+    "height": 960,
+    "scale": 2,
+    "game": "draw",
+    "steps": [
+      {
+        "click": "Look at board"
+      }
+    ]
+  },
+  {
+    "name": "menu",
+    "width": 800,
+    "height": 960,
+    "scale": 2,
+    "game": "stack",
+    "steps": [
+      {
+        "click": "Menu",
+        "within": ".panel:not(.top) button"
+      }
+    ]
+  },
+  {
+    "name": "settings",
+    "width": 800,
+    "height": 960,
+    "scale": 2,
+    "steps": [
+      {
+        "click": "Menu",
+        "within": ".panel:not(.top) button"
+      },
+      {
+        "click": "Settings"
+      },
+      {
+        "click": "Display"
+      }
+    ]
+  },
+  {
+    "name": "guide",
+    "width": 800,
+    "height": 960,
+    "scale": 2,
+    "steps": [
+      {
+        "click": "Menu",
+        "within": ".panel:not(.top) button"
+      },
+      {
+        "click": "How to play"
+      },
+      {
+        "click": "Contents"
+      },
+      {
+        "click": "Spider"
+      }
+    ]
+  },
+  {
+    "name": "guide-pillbug",
+    "width": 800,
+    "height": 960,
+    "scale": 2,
+    "steps": [
+      {
+        "click": "Menu",
+        "within": ".panel:not(.top) button"
+      },
+      {
+        "click": "How to play"
+      },
+      {
+        "click": "Contents"
+      },
+      {
+        "click": "Pillbug ability"
+      }
+    ]
+  },
+  {
+    "name": "tutorial",
+    "width": 800,
+    "height": 960,
+    "scale": 2,
+    "steps": [
+      {
+        "click": "Menu",
+        "within": ".panel:not(.top) button"
+      },
+      {
+        "click": "How to play"
+      },
+      {
+        "click": "Contents"
+      },
+      {
+        "click": "Beetle"
+      },
+      {
+        "click": "Try it"
+      },
+      {
+        "tap": "0,0"
+      }
+    ]
+  },
+  {
+    "name": "settings-game",
+    "width": 800,
+    "height": 960,
+    "scale": 2,
+    "steps": [
+      {
+        "click": "Menu",
+        "within": ".panel:not(.top) button"
+      },
+      {
+        "click": "Settings"
+      },
+      {
+        "click": "Game"
+      }
+    ]
+  },
+  {
+    "name": "pillbug",
+    "width": 800,
+    "height": 960,
+    "scale": 2,
+    "storage": {
+      "hive_game_v1": {
+        "id": 1,
+        "names": ["White", "Black"],
+        "expansions": {
+          "M": true,
+          "L": true,
+          "P": true
+        },
+        "moves": [
+          ["p", "P", "0,0"],
+          ["p", "Q", "1,0"],
+          ["p", "Q", "-1,0"],
+          ["p", "M", "2,0"],
+          ["p", "M", "-1,1"],
+          ["p", "L", "3,0"],
+          ["p", "B", "-2,1"],
+          ["p", "A", "3,-1"]
+        ],
+        "resigned": null,
+        "recorded": false
+      }
+    },
+    "steps": [
+      {
+        "tap": "0,0"
+      }
+    ]
+  },
+  {
+    "name": "replay",
+    "width": 800,
+    "height": 960,
+    "scale": 2,
+    "storage": {
+      "hive_history_v1": [
+        {
+          "n": 1,
+          "gameId": 1,
+          "end": 1798660000000,
+          "names": ["Ann", "Ben"],
+          "how": "surrounded",
+          "outcome": 0,
+          "turns": 27,
+          "moves": [
+            ["p", "G", "0,0"],
+            ["p", "A", "-1,1"],
+            ["p", "A", "1,0"],
+            ["p", "A", "-1,2"],
+            ["p", "A", "2,-1"],
+            ["p", "B", "-1,3"],
+            ["p", "Q", "1,1"],
+            ["p", "Q", "-2,1"],
+            ["m", "2,-1", "-2,2"],
+            ["m", "-1,3", "0,2"],
+            ["m", "1,0", "-3,1"],
+            ["p", "B", "-1,3"],
+            ["p", "A", "-3,0"],
+            ["m", "-1,3", "0,2"],
+            ["m", "-3,0", "-1,0"],
+            ["m", "0,2", "1,2"],
+            ["m", "1,1", "2,1"],
+            ["p", "G", "0,3"],
+            ["p", "B", "-1,-1"],
+            ["m", "0,3", "3,0"],
+            ["m", "-1,-1", "-2,0"],
+            ["p", "S", "0,3"],
+            ["p", "S", "-4,2"],
+            ["m", "0,3", "3,1"],
+            ["p", "B", "-4,3"],
+            ["p", "A", "-1,3"],
+            ["m", "-4,3", "-3,2"]
+          ],
+          "expansions": {
+            "M": false,
+            "L": false,
+            "P": false
+          }
+        }
+      ]
+    },
+    "steps": [
+      {
+        "click": "Menu",
+        "within": ".panel:not(.top) button"
+      },
+      {
+        "click": "History"
+      },
+      {
+        "click": "Replay game 1"
+      },
+      {
+        "click": "Forward",
+        "within": ".replay .panel:not(.top) button"
+      },
+      {
+        "click": "Forward",
+        "within": ".replay .panel:not(.top) button"
+      },
+      {
+        "click": "Forward",
+        "within": ".replay .panel:not(.top) button"
+      },
+      {
+        "click": "Forward",
+        "within": ".replay .panel:not(.top) button"
+      },
+      {
+        "click": "Forward",
+        "within": ".replay .panel:not(.top) button"
+      },
+      {
+        "click": "Forward",
+        "within": ".replay .panel:not(.top) button"
+      },
+      {
+        "click": "Forward",
+        "within": ".replay .panel:not(.top) button"
+      },
+      {
+        "click": "Forward",
+        "within": ".replay .panel:not(.top) button"
+      },
+      {
+        "click": "Forward",
+        "within": ".replay .panel:not(.top) button"
+      },
+      {
+        "click": "Forward",
+        "within": ".replay .panel:not(.top) button"
+      },
+      {
+        "click": "Forward",
+        "within": ".replay .panel:not(.top) button"
+      },
+      {
+        "click": "Forward",
+        "within": ".replay .panel:not(.top) button"
+      }
+    ]
+  },
+  {
+    "name": "history",
+    "width": 800,
+    "height": 960,
+    "scale": 2,
+    "storage": {
+      "hive_history_v1": [
+        {
+          "n": 1,
+          "gameId": 1,
+          "end": 1798300000000,
+          "names": ["Ann", "Ben"],
+          "how": "surrounded",
+          "outcome": 0,
+          "turns": 27
+        },
+        {
+          "n": 2,
+          "gameId": 2,
+          "end": 1798390000000,
+          "names": ["Ann", "Ben"],
+          "how": "surrounded",
+          "outcome": 1,
+          "turns": 42
+        },
+        {
+          "n": 3,
+          "gameId": 3,
+          "end": 1798480000000,
+          "names": ["Ann", "Ben"],
+          "how": "resigned",
+          "outcome": 0,
+          "turns": 27,
+          "moves": [
+            ["p", "G", "0,0"],
+            ["p", "A", "-1,1"],
+            ["p", "A", "1,0"],
+            ["p", "A", "-1,2"],
+            ["p", "A", "2,-1"],
+            ["p", "B", "-1,3"],
+            ["p", "Q", "1,1"],
+            ["p", "Q", "-2,1"],
+            ["m", "2,-1", "-2,2"],
+            ["m", "-1,3", "0,2"],
+            ["m", "1,0", "-3,1"],
+            ["p", "B", "-1,3"],
+            ["p", "A", "-3,0"],
+            ["m", "-1,3", "0,2"],
+            ["m", "-3,0", "-1,0"],
+            ["m", "0,2", "1,2"],
+            ["m", "1,1", "2,1"],
+            ["p", "G", "0,3"],
+            ["p", "B", "-1,-1"],
+            ["m", "0,3", "3,0"],
+            ["m", "-1,-1", "-2,0"],
+            ["p", "S", "0,3"],
+            ["p", "S", "-4,2"],
+            ["m", "0,3", "3,1"],
+            ["p", "B", "-4,3"],
+            ["p", "A", "-1,3"],
+            ["m", "-4,3", "-3,2"]
+          ],
+          "expansions": {
+            "M": false,
+            "L": false,
+            "P": false
+          }
+        },
+        {
+          "n": 4,
+          "gameId": 4,
+          "end": 1798570000000,
+          "names": ["Ann", "Ben"],
+          "how": "surrounded",
+          "outcome": "draw",
+          "turns": 27,
+          "moves": [
+            ["p", "G", "0,0"],
+            ["p", "A", "-1,1"],
+            ["p", "A", "1,0"],
+            ["p", "A", "-1,2"],
+            ["p", "A", "2,-1"],
+            ["p", "B", "-1,3"],
+            ["p", "Q", "1,1"],
+            ["p", "Q", "-2,1"],
+            ["m", "2,-1", "-2,2"],
+            ["m", "-1,3", "0,2"],
+            ["m", "1,0", "-3,1"],
+            ["p", "B", "-1,3"],
+            ["p", "A", "-3,0"],
+            ["m", "-1,3", "0,2"],
+            ["m", "-3,0", "-1,0"],
+            ["m", "0,2", "1,2"],
+            ["m", "1,1", "2,1"],
+            ["p", "G", "0,3"],
+            ["p", "B", "-1,-1"],
+            ["m", "0,3", "3,0"],
+            ["m", "-1,-1", "-2,0"],
+            ["p", "S", "0,3"],
+            ["p", "S", "-4,2"],
+            ["m", "0,3", "3,1"],
+            ["p", "B", "-4,3"],
+            ["p", "A", "-1,3"],
+            ["m", "-4,3", "-3,2"]
+          ],
+          "expansions": {
+            "M": false,
+            "L": false,
+            "P": false
+          }
+        },
+        {
+          "n": 5,
+          "gameId": 5,
+          "end": 1798660000000,
+          "names": ["Ann", "Ben"],
+          "how": "surrounded",
+          "outcome": 0,
+          "turns": 27,
+          "moves": [
+            ["p", "G", "0,0"],
+            ["p", "A", "-1,1"],
+            ["p", "A", "1,0"],
+            ["p", "A", "-1,2"],
+            ["p", "A", "2,-1"],
+            ["p", "B", "-1,3"],
+            ["p", "Q", "1,1"],
+            ["p", "Q", "-2,1"],
+            ["m", "2,-1", "-2,2"],
+            ["m", "-1,3", "0,2"],
+            ["m", "1,0", "-3,1"],
+            ["p", "B", "-1,3"],
+            ["p", "A", "-3,0"],
+            ["m", "-1,3", "0,2"],
+            ["m", "-3,0", "-1,0"],
+            ["m", "0,2", "1,2"],
+            ["m", "1,1", "2,1"],
+            ["p", "G", "0,3"],
+            ["p", "B", "-1,-1"],
+            ["m", "0,3", "3,0"],
+            ["m", "-1,-1", "-2,0"],
+            ["p", "S", "0,3"],
+            ["p", "S", "-4,2"],
+            ["m", "0,3", "3,1"],
+            ["p", "B", "-4,3"],
+            ["p", "A", "-1,3"],
+            ["m", "-4,3", "-3,2"]
+          ],
+          "expansions": {
+            "M": false,
+            "L": false,
+            "P": false
+          }
+        }
+      ]
+    },
+    "steps": [
+      {
+        "click": "Menu",
+        "within": ".panel:not(.top) button"
+      },
+      {
+        "click": "History"
+      },
+      {
+        "click": "Show all games",
+        "within": "label"
+      }
+    ]
+  },
+  {
+    "name": "dark",
+    "width": 800,
+    "height": 960,
+    "scale": 2,
+    "storage": {
+      "hive_settings_v1": {
+        "names": ["White", "Black"],
+        "flip": true,
+        "theme": "dark",
+        "autoRefresh": 0
+      }
+    },
+    "game": "stack",
+    "steps": []
+  },
+  {
+    "name": "side-by-side",
+    "width": 1280,
+    "height": 800,
+    "scale": 2,
+    "storage": {
+      "hive_settings_v1": {
+        "names": ["White", "Black"],
+        "flip": false,
+        "theme": "light",
+        "autoRefresh": 0
+      }
+    },
+    "game": "ant",
+    "steps": [
+      {
+        "tap": "-2,1"
+      }
+    ]
+  },
+  {
+    "name": "low-landscape",
+    "width": 960,
+    "height": 540,
+    "scale": 2,
+    "game": "ant",
+    "steps": []
+  },
+  {
+    "name": "phone",
+    "width": 390,
+    "height": 780,
+    "scale": 2,
+    "game": "stack",
+    "steps": [
+      {
+        "tap": "0,-1"
+      }
+    ]
+  },
+  {
+    "name": "background-plain",
+    "width": 800,
+    "height": 960,
+    "scale": 2,
+    "game": "stack",
+    "steps": [
+      {
+        "tap": "0,-1"
+      },
+      {
+        "click": "Close"
+      }
+    ],
+    "storage": {
+      "hive_settings_v1": {
+        "names": ["White", "Black"],
+        "flip": true,
+        "theme": "light",
+        "autoRefresh": 0,
+        "background": "plain"
+      }
+    }
+  },
+  {
+    "name": "background-dots",
+    "width": 800,
+    "height": 960,
+    "scale": 2,
+    "game": "stack",
+    "steps": [
+      {
+        "tap": "0,-1"
+      },
+      {
+        "click": "Close"
+      }
+    ],
+    "storage": {
+      "hive_settings_v1": {
+        "names": ["White", "Black"],
+        "flip": true,
+        "theme": "light",
+        "autoRefresh": 0,
+        "background": "dots"
+      }
+    }
+  },
+  {
+    "name": "background-meadow",
+    "width": 800,
+    "height": 960,
+    "scale": 2,
+    "game": "stack",
+    "steps": [
+      {
+        "tap": "0,-1"
+      },
+      {
+        "click": "Close"
+      }
+    ],
+    "storage": {
+      "hive_settings_v1": {
+        "names": ["White", "Black"],
+        "flip": true,
+        "theme": "light",
+        "autoRefresh": 0,
+        "background": "meadow"
+      }
+    }
+  },
+  {
+    "name": "background-waves",
+    "width": 800,
+    "height": 960,
+    "scale": 2,
+    "game": "stack",
+    "steps": [
+      {
+        "tap": "0,-1"
+      },
+      {
+        "click": "Close"
+      }
+    ],
+    "storage": {
+      "hive_settings_v1": {
+        "names": ["White", "Black"],
+        "flip": true,
+        "theme": "light",
+        "autoRefresh": 0,
+        "background": "waves"
+      }
+    }
+  }
+]
