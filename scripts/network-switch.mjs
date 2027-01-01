@@ -3,22 +3,25 @@
 import { createServer, request as httpRequest } from "node:http";
 import { connect } from "node:net";
 
-/** Starts the proxy. It only lets connections to the host of `url` through. */
+/** Starts the proxy. It only connects to the host and port of `url`. */
 export async function startNetworkSwitch(url) {
-  const { hostname } = new URL(url);
+  const { protocol, hostname, port } = new URL(url);
+  const sitePort = Number(port || (protocol === "https:" ? 443 : 80));
   const sockets = new Set();
 
   const proxy = createServer((request, response) => {
     const target = new URL(request.url);
 
-    if (target.hostname !== hostname) {
+    if (target.hostname !== hostname || Number(target.port || 80) !== sitePort) {
       response.writeHead(403).end();
 
       return;
     }
 
     const { method, headers } = request;
-    const upstream = httpRequest(target, { method, headers }, (answer) => {
+    const path = target.pathname + target.search;
+    const options = { hostname, port: sitePort, path, method, headers };
+    const upstream = httpRequest(options, (answer) => {
       response.writeHead(answer.statusCode, answer.headers);
       answer.pipe(response);
     });
@@ -31,13 +34,13 @@ export async function startNetworkSwitch(url) {
     const target = new URL(`https://${request.url}`);
     client.on("error", () => client.destroy());
 
-    if (target.hostname !== hostname) {
+    if (target.hostname !== hostname || Number(target.port || 443) !== sitePort) {
       client.end("HTTP/1.1 403 Forbidden\r\n\r\n");
 
       return;
     }
 
-    const upstream = connect(Number(target.port || 443), target.hostname, () => {
+    const upstream = connect(sitePort, hostname, () => {
       client.write("HTTP/1.1 200 Connection Established\r\n\r\n");
       upstream.write(head);
       upstream.pipe(client);
