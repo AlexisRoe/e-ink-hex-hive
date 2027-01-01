@@ -8,6 +8,9 @@ import { join } from "node:path";
 const CHROME =
   process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 
+/** Chrome's start alone can take longer than 15 seconds on a busy CI machine. */
+const CHROME_START_MS = 60_000;
+
 export const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 
 /** Repeats `check` until it returns something truthy; fails after `timeoutMs`. */
@@ -76,13 +79,17 @@ export async function startChrome(extraArgs = []) {
   );
   process.on("exit", () => chrome.kill());
 
-  const page = await waitFor("Chrome", async () => {
-    // Chrome writes the port it chose into its profile.
-    const [port] = readFileSync(join(profile, "DevToolsActivePort"), "utf8").split("\n");
-    const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
+  const page = await waitFor(
+    "Chrome",
+    async () => {
+      // Chrome writes the port it chose into its profile.
+      const [port] = readFileSync(join(profile, "DevToolsActivePort"), "utf8").split("\n");
+      const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
 
-    return targets.find((target) => target.type === "page");
-  });
+      return targets.find((target) => target.type === "page");
+    },
+    CHROME_START_MS,
+  );
   const socket = new WebSocket(page.webSocketDebuggerUrl);
   await new Promise((open) => socket.addEventListener("open", open, { once: true }));
 
